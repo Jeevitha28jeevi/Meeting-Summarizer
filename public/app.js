@@ -9,16 +9,34 @@ const state = {
   auditLogs: [],
   auditPage: 1,
   auditPageSize: 10,
+  upcomingPage: 1,
+  upcomingPageSize: 5,
+  pendingReqPage: 1,
+  pendingReqPageSize: 5,
+  myReqPage: 1,
+  myReqPageSize: 5,
+  empPendingReqPage: 1,
+  empPendingReqPageSize: 5,
+  profileTabPage: 1,
+  profileTabPageSize: 5,
+  meetingsListPage: 1,
+  meetingsListPageSize: 5,
   selectedEmployeeId: '',
   employeeProfileTab: 'attended',
   profileBackPage: 'employees',
+  profileFilterMode: 'all',
+  profileFilterMonth: '',
+  profileFilterDate: '',
   meetingsView: 'calendar',
   calendarMonth: '',
   calendarSelectedDate: '',
+  pickerTarget: 'meetings',
   pickerMonth: '',
   pickerDate: '',
   pickerMode: 'days',
   statusChart: null,
+  adminDashboardTab: 'upcoming',
+  employeeDashboardTab: 'upcoming',
   page: 'dashboard',
   dbStatus: 'offline'
 };
@@ -214,6 +232,7 @@ function applyRoleVisibility() {
   $('#user-avatar').textContent = initials(state.user?.name);
   renderUserProfile();
   populateTimezoneSelects(state.user?.timezone);
+  renderAdminDashboardTabs();
   if (!isAdmin && ['employees', 'audit'].includes(state.page)) showPage('dashboard');
 }
 
@@ -282,6 +301,7 @@ async function loadNotifications() {
 function renderNotifications() {
   const badge = $('#notification-badge');
   const unreadLabel = $('#notification-unread-count');
+  const markAllBtn = $('#mark-all-read-btn');
   const container = $('#notification-list');
   if (!badge || !container) return;
 
@@ -293,28 +313,41 @@ function renderNotifications() {
     badge.classList.add('hidden');
   }
   if (unreadLabel) unreadLabel.textContent = `${unread.length} unread`;
+  if (markAllBtn) {
+    const noneUnread = unread.length === 0;
+    markAllBtn.classList.toggle('hidden', noneUnread);
+    markAllBtn.disabled = noneUnread;
+  }
 
   if (!state.notifications.length) {
-    container.innerHTML = '<div class="empty-state py-6 text-xs text-slate-600 dark:text-slate-400">No notifications yet.</div>';
+    container.innerHTML = '<div class="empty-state py-6 text-xs text-slate-600 dark:text-zinc-400">No notifications yet.</div>';
     return;
   }
 
+  const calendarSvg = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2.5"></rect><path d="M16 2v4M8 2v4M3 10h18"></path><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"></path></svg>';
+  const absenceSvg = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>';
+  const approvedSvg = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>';
+  const bellSvg = '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>';
+
   const icons = {
-    new_meeting: '📅',
-    meeting_request: '✉️',
-    request_response: '📋',
-    absence_reason: '❌'
+    new_meeting: calendarSvg,
+    meeting_request: calendarSvg,
+    request_response: approvedSvg,
+    absence_reason: absenceSvg
   };
 
   container.innerHTML = state.notifications.map((n) => `
     <div class="notif-item ${!n.read ? 'unread' : ''}" data-notif-id="${escapeHtml(n.id)}" data-link-page="${escapeHtml(n.linkPage || 'meetings')}" data-type="${escapeHtml(n.type)}" data-ref-id="${escapeHtml(n.refId || '')}">
-      <div class="notif-icon ${escapeHtml(n.type)}">${icons[n.type] || '🔔'}</div>
+      <div class="notif-icon ${escapeHtml(n.type)}">${icons[n.type] || bellSvg}</div>
       <div class="min-w-0 flex-1">
-        <div class="flex items-center justify-between gap-1">
-          <p class="text-xs font-bold text-slate-800 dark:text-slate-100">${escapeHtml(n.title)}</p>
-          <span class="text-[9px] font-semibold text-slate-600 dark:text-slate-400">${escapeHtml(formatRelative(n.createdAt))}</span>
+        <div class="flex items-center justify-between gap-2">
+          <p class="notif-title min-w-0 truncate text-xs font-bold">${escapeHtml(n.title)}</p>
+          <div class="flex shrink-0 items-center gap-1.5">
+            <span class="notif-time whitespace-nowrap text-[11px] font-medium">${escapeHtml(formatRelative(n.createdAt))}</span>
+            ${!n.read ? '<span class="notif-unread-dot" title="Unread" aria-label="Unread"></span>' : ''}
+          </div>
         </div>
-        <p class="mt-0.5 text-[11px] leading-relaxed text-slate-700 dark:text-slate-400">${escapeHtml(n.message)}</p>
+        <p class="notif-body mt-0.5 text-[11px] leading-relaxed">${escapeHtml(n.message)}</p>
       </div>
     </div>
   `).join('');
@@ -333,6 +366,18 @@ function handleNotificationClick(notif) {
     let targetCard = null;
 
     if (type === 'meeting_request') {
+      if (state.user?.role === 'admin') {
+        state.adminDashboardTab = 'pending';
+        if (refId) {
+          const pending = state.meetingRequests.filter((request) => request.status === 'pending');
+          const reqIndex = pending.findIndex((request) => request.id === refId);
+          if (reqIndex >= 0) {
+            state.pendingReqPage = Math.floor(reqIndex / (Number(state.pendingReqPageSize) || 5)) + 1;
+            renderMeetingRequests();
+          }
+        }
+        renderAdminDashboardTabs();
+      }
       if (refId) {
         targetCard = $(`[data-approve-request="${refId}"]`)?.closest('.meeting-card') || $(`[data-request-room="${refId}"]`)?.closest('.meeting-card');
       }
@@ -340,6 +385,17 @@ function handleNotificationClick(notif) {
         targetCard = $('#pending-requests-list');
       }
     } else if (type === 'request_response') {
+      if (state.user?.role !== 'admin') {
+        state.employeeDashboardTab = 'my_requests';
+        if (refId) {
+          const idx = state.meetingRequests.findIndex((r) => r.id === refId);
+          if (idx >= 0) {
+            state.myReqPage = Math.floor(idx / (Number(state.myReqPageSize) || 5)) + 1;
+            renderMeetingRequests();
+          }
+        }
+        renderAdminDashboardTabs();
+      }
       targetCard = $('#my-requests-list');
     } else if (type === 'absence_reason' || type === 'new_meeting') {
       const mId = refId.split(':')[0];
@@ -456,6 +512,59 @@ function updateClock() {
   target.textContent = new Intl.DateTimeFormat(undefined, { timeZone: currentTimezone(), dateStyle: 'medium', timeStyle: 'medium' }).format(new Date());
 }
 
+function calculateAutoPerformanceRating(userId, useProfileFilter = false) {
+  const targetId = String(userId || '');
+  if (!targetId) return 0;
+
+  let assignedCount = 0;
+  let attendingCount = 0;
+  let pendingTasks = 0;
+  let completedTasks = 0;
+
+  (state.meetings || []).forEach((meeting) => {
+    if (useProfileFilter && !matchesProfileDateFilter(meeting.startAt)) return;
+    const participant = (meeting.participants || []).find((p) => String(p.user?.id || '') === targetId);
+    const isOrganizer = String(meeting.organizer?.id || '') === targetId;
+    if (!isOrganizer && !participant) return;
+
+    if (participant) {
+      assignedCount += 1;
+      if (participant.status === 'attending') attendingCount += 1;
+    }
+    if (meeting.status === 'scheduled' && participant && (participant.status === 'pending' || participant.status === 'busy')) {
+      pendingTasks += 1;
+    }
+    if (String(meeting.description || '').trim()) {
+      if (meeting.status === 'completed') completedTasks += 1;
+      else pendingTasks += 1;
+    } else if (participant && participant.status === 'attending' && meeting.status === 'completed') {
+      completedTasks += 1;
+    }
+  });
+
+  (state.meetingRequests || []).forEach((req) => {
+    if (useProfileFilter && !matchesProfileDateFilter(req.requestedStartAt)) return;
+    if (String(req.requester?.id || '') !== targetId) return;
+    if (req.status === 'pending') pendingTasks += 1;
+    else completedTasks += 1;
+  });
+
+  const attendanceRatio = assignedCount ? attendingCount / assignedCount : null;
+  const totalTasks = pendingTasks + completedTasks;
+  const taskRatio = totalTasks ? completedTasks / totalTasks : null;
+
+  let score = 0;
+  if (attendanceRatio !== null && taskRatio !== null) {
+    score = (attendanceRatio * 0.7 + taskRatio * 0.3) * 5;
+  } else if (attendanceRatio !== null) {
+    score = attendanceRatio * 5;
+  } else if (taskRatio !== null) {
+    score = taskRatio * 5;
+  }
+
+  return Math.round(Math.max(0, Math.min(5, score)) * 10) / 10;
+}
+
 function renderDashboard() {
   if (!state.analytics) return;
   const meetings = state.meetings;
@@ -467,8 +576,11 @@ function renderDashboard() {
     ? meetings.reduce((sum, meeting) => sum + meeting.participants.filter((participant) => participant.status === 'attending').length, 0)
     : ownParticipants.filter((participant) => participant.status === 'attending').length;
   const scheduled = meetings.filter((meeting) => meeting.status === 'scheduled').length;
+
   const ratings = isAdmin ? state.users.filter((user) => user.role === 'employee') : [state.user];
-  const averageRating = ratings.length ? ratings.reduce((sum, user) => sum + Number(user.performanceRating || 0), 0) / ratings.length : 0;
+  const averageRating = ratings.length
+    ? ratings.reduce((sum, user) => sum + calculateAutoPerformanceRating(user?.id), 0) / ratings.length
+    : 0;
   $('#metric-total').textContent = visible.length;
   $('#metric-total-sub').textContent = isAdmin ? 'Across the workspace' : 'Assigned to you';
   $('#metric-attending').textContent = attending;
@@ -476,11 +588,82 @@ function renderDashboard() {
   $('#metric-scheduled').textContent = scheduled;
   $('#metric-scheduled-sub').textContent = `${meetings.filter((meeting) => meeting.status === 'cancelled').length} cancelled`;
   $('#metric-rating').textContent = averageRating.toFixed(1);
-  $('#metric-rating-sub').textContent = isAdmin ? 'Average employee rating' : 'Your current rating';
+  $('#metric-rating-sub').textContent = isAdmin ? 'Auto-calculated employee avg.' : 'Auto-calculated score';
   renderStatusChart(state.analytics.statusCounts);
   renderAttendanceBars();
-  const upcoming = meetings.filter((meeting) => meeting.status === 'scheduled' && new Date(meeting.endAt) >= new Date()).sort((a, b) => new Date(a.startAt) - new Date(b.startAt)).slice(0, 5);
-  $('#upcoming-list').innerHTML = upcoming.length ? `<div class="divide-y divide-slate-100 dark:divide-slate-800">${upcoming.map(upcomingRow).join('')}</div>` : '<div class="empty-state">No upcoming meetings. Your calendar is clear.</div>';
+  const upcomingAll = meetings.filter((meeting) => meeting.status === 'scheduled' && new Date(meeting.endAt) >= new Date()).sort((a, b) => new Date(a.startAt) - new Date(b.startAt));
+  const upcomingPageData = paginateSlice(upcomingAll, state.upcomingPage, state.upcomingPageSize);
+  state.upcomingPage = upcomingPageData.page;
+  $('#upcoming-list').innerHTML = upcomingPageData.items.length
+    ? `<div class="divide-y divide-slate-100 dark:divide-slate-800">${upcomingPageData.items.map(upcomingRow).join('')}</div>`
+    : '<div class="empty-state">No upcoming meetings. Your calendar is clear.</div>';
+  renderPaginationBar({
+    paginationSelector: '#upcoming-pagination',
+    summarySelector: '#upcoming-page-summary',
+    controlsSelector: '#upcoming-page-controls',
+    total: upcomingAll.length,
+    page: upcomingPageData.page,
+    pageSize: upcomingPageData.pageSize,
+    startIndex: upcomingPageData.startIndex,
+    endIndex: upcomingPageData.endIndex,
+    dataAttr: 'data-upcoming-page',
+    itemWord: 'meeting'
+  });
+  renderAdminDashboardTabs(upcomingAll.length);
+}
+
+function renderAdminDashboardTabs(upcomingCountOverride = null) {
+  const isAdmin = state.user?.role === 'admin';
+  const grid = $('#dashboard-bottom-grid');
+  const upcomingPanel = $('#upcoming-panel');
+  const pendingPanel = $('#admin-pending-requests-panel');
+  const empMyReqPanel = $('#employee-my-requests-panel');
+  const empPendingPanel = $('#employee-pending-requests-panel');
+
+  if (grid) {
+    grid.classList.remove('xl:grid-cols-3');
+    grid.classList.add('grid-cols-1', 'mt-4');
+    grid.classList.remove('mt-6');
+  }
+
+  const upcomingCount = upcomingCountOverride !== null
+    ? upcomingCountOverride
+    : (state.meetings || []).filter((meeting) => meeting.status === 'scheduled' && new Date(meeting.endAt) >= new Date()).length;
+  const pendingCount = (state.meetingRequests || []).filter((request) => request.status === 'pending').length;
+
+  if (!isAdmin) {
+    const myRequestsCount = (state.meetingRequests || []).length;
+    if ($('#emp-tab-upcoming-count')) $('#emp-tab-upcoming-count').textContent = upcomingCount;
+    if ($('#emp-tab-my-requests-count')) $('#emp-tab-my-requests-count').textContent = myRequestsCount;
+    if ($('#emp-tab-pending-count')) $('#emp-tab-pending-count').textContent = pendingCount;
+
+    const activeEmpTab = ['upcoming', 'my_requests', 'pending'].includes(state.employeeDashboardTab)
+      ? state.employeeDashboardTab
+      : 'upcoming';
+    $$('[data-emp-dash-tab]').forEach((btn) => {
+      const isActive = btn.dataset.empDashTab === activeEmpTab;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-selected', String(isActive));
+    });
+
+    upcomingPanel?.classList.toggle('hidden', activeEmpTab !== 'upcoming');
+    empMyReqPanel?.classList.toggle('hidden', activeEmpTab !== 'my_requests');
+    empPendingPanel?.classList.toggle('hidden', activeEmpTab !== 'pending');
+    return;
+  }
+
+  if ($('#admin-tab-upcoming-count')) $('#admin-tab-upcoming-count').textContent = upcomingCount;
+  if ($('#admin-tab-pending-count')) $('#admin-tab-pending-count').textContent = pendingCount;
+
+  const activeTab = state.adminDashboardTab === 'pending' ? 'pending' : 'upcoming';
+  $$('[data-admin-dash-tab]').forEach((btn) => {
+    const isActive = btn.dataset.adminDashTab === activeTab;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-selected', String(isActive));
+  });
+
+  upcomingPanel?.classList.toggle('hidden', activeTab !== 'upcoming');
+  pendingPanel?.classList.toggle('hidden', activeTab !== 'pending');
 }
 
 function requestParticipantOptions() {
@@ -499,13 +682,82 @@ function requestParticipantOptions() {
 function renderMeetingRequests() {
   const pendingContainer = $('#pending-requests-list');
   const myContainer = $('#my-requests-list');
+  const mySummary = $('#my-requests-summary');
+  const empPendingContainer = $('#employee-pending-requests-list');
   const pending = state.meetingRequests.filter((request) => request.status === 'pending');
   if (pendingContainer && state.user?.role === 'admin') {
     $('#pending-request-count').textContent = `${pending.length} pending`;
-    pendingContainer.innerHTML = pending.length ? pending.map(adminRequestCard).join('') : '<div class="empty-state">No pending employee requests. The approval queue is clear.</div>';
+    const pendingPageData = paginateSlice(pending, state.pendingReqPage, state.pendingReqPageSize);
+    state.pendingReqPage = pendingPageData.page;
+    pendingContainer.innerHTML = pendingPageData.items.length
+      ? pendingPageData.items.map(adminRequestCard).join('')
+      : '<div class="empty-state">No pending employee requests. The approval queue is clear.</div>';
+    renderPaginationBar({
+      paginationSelector: '#pending-requests-pagination',
+      summarySelector: '#pending-requests-page-summary',
+      controlsSelector: '#pending-requests-page-controls',
+      total: pending.length,
+      page: pendingPageData.page,
+      pageSize: pendingPageData.pageSize,
+      startIndex: pendingPageData.startIndex,
+      endIndex: pendingPageData.endIndex,
+      dataAttr: 'data-pending-req-page',
+      itemWord: 'request'
+    });
+    renderAdminDashboardTabs();
   }
-  if (myContainer && state.user?.role !== 'admin') {
-    myContainer.innerHTML = state.meetingRequests.length ? state.meetingRequests.map(employeeRequestRow).join('') : '<div class="empty-state">You have not submitted a meeting request yet.</div>';
+  if (state.user?.role !== 'admin') {
+    const approvedCount = state.meetingRequests.filter((r) => r.status === 'approved').length;
+    const rejectedCount = state.meetingRequests.filter((r) => r.status === 'rejected').length;
+    if (mySummary) {
+      mySummary.innerHTML = `
+        <span class="status-pill status-pending">${pending.length} Pending</span>
+        <span class="status-pill status-approved">${approvedCount} Approved</span>
+        <span class="status-pill status-rejected">${rejectedCount} Rejected</span>
+      `;
+    }
+    if (myContainer) {
+      const myReqPageData = paginateSlice(state.meetingRequests, state.myReqPage, state.myReqPageSize);
+      state.myReqPage = myReqPageData.page;
+      myContainer.innerHTML = myReqPageData.items.length
+        ? myReqPageData.items.map(employeeRequestRow).join('')
+        : '<div class="empty-state">You have not submitted a meeting request yet.</div>';
+      renderPaginationBar({
+        paginationSelector: '#my-requests-pagination',
+        summarySelector: '#my-requests-page-summary',
+        controlsSelector: '#my-requests-page-controls',
+        total: state.meetingRequests.length,
+        page: myReqPageData.page,
+        pageSize: myReqPageData.pageSize,
+        startIndex: myReqPageData.startIndex,
+        endIndex: myReqPageData.endIndex,
+        dataAttr: 'data-my-req-page',
+        itemWord: 'request'
+      });
+    }
+    if ($('#employee-pending-request-count')) {
+      $('#employee-pending-request-count').textContent = `${pending.length} pending`;
+    }
+    if (empPendingContainer) {
+      const empPendingPageData = paginateSlice(pending, state.empPendingReqPage, state.empPendingReqPageSize);
+      state.empPendingReqPage = empPendingPageData.page;
+      empPendingContainer.innerHTML = empPendingPageData.items.length
+        ? empPendingPageData.items.map(employeeRequestRow).join('')
+        : '<div class="empty-state">No pending requests right now.</div>';
+      renderPaginationBar({
+        paginationSelector: '#employee-pending-requests-pagination',
+        summarySelector: '#employee-pending-requests-page-summary',
+        controlsSelector: '#employee-pending-requests-page-controls',
+        total: pending.length,
+        page: empPendingPageData.page,
+        pageSize: empPendingPageData.pageSize,
+        startIndex: empPendingPageData.startIndex,
+        endIndex: empPendingPageData.endIndex,
+        dataAttr: 'data-emp-pending-req-page',
+        itemWord: 'request'
+      });
+    }
+    renderAdminDashboardTabs();
   }
 }
 
@@ -520,7 +772,7 @@ function employeeRequestRow(request) {
   const requestedLocal = formatDateTime(request.requestedStartAt, currentTimezone(), { dateStyle: 'medium', timeStyle: 'short' });
   const room = request.assignedRoom ? `Room: ${request.assignedRoom}` : request.roomPreference ? `Preference: ${request.roomPreference}` : 'Room not assigned yet';
   const outcome = request.status === 'rejected' ? `Reason: ${request.rejectionReason || 'No reason provided.'}` : room;
-  return `<div class="meeting-card"><div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-start"><div><div class="flex flex-wrap items-center gap-2">${statusPill(request.status)}<span class="text-[10px] font-bold text-slate-600 dark:text-slate-400">Submitted ${escapeHtml(formatRelative(request.createdAt))}</span></div><h3 class="meeting-title mt-2">${escapeHtml(request.title)}</h3><p class="meeting-description mt-1">${escapeHtml(request.agenda || 'No agenda provided.')}</p><p class="mt-2 text-xs font-semibold text-slate-700 dark:text-slate-400">Host: You · Preferred: ${escapeHtml(requestedLocal)} · ${escapeHtml(request.timezone)}</p><p class="mt-1 text-xs font-semibold text-slate-700 dark:text-slate-400">${escapeHtml(outcome)}</p></div>${request.approvedMeetingId ? `<button class="tiny-button" data-page-jump="meetings">View approved meeting →</button>` : ''}</div></div>`;
+  return `<div class="meeting-card"><div class="flex flex-col justify-between gap-3"><div class="min-w-0"><div class="flex flex-wrap items-center gap-2">${statusPill(request.status)}<span class="text-[10px] font-bold text-slate-600 dark:text-slate-400">Submitted ${escapeHtml(formatRelative(request.createdAt))}</span></div><h3 class="meeting-title mt-2">${escapeHtml(request.title)}</h3><p class="meeting-description mt-1">${escapeHtml(request.agenda || 'No agenda provided.')}</p><p class="mt-2 text-xs font-semibold text-slate-700 dark:text-slate-400">Host: You · Preferred: ${escapeHtml(requestedLocal)} · ${escapeHtml(request.timezone)}</p><p class="mt-1 text-xs font-semibold text-slate-700 dark:text-slate-400">${escapeHtml(outcome)}</p></div>${request.approvedMeetingId ? `<div><button type="button" class="tiny-button" data-upcoming-meeting="${escapeHtml(request.approvedMeetingId)}">View approved meeting →</button></div>` : ''}</div></div>`;
 }
 
 function renderStatusChart(statusCounts) {
@@ -611,7 +863,7 @@ function upcomingRow(meeting) {
   const monthShort = new Intl.DateTimeFormat(undefined, { timeZone: currentTimezone(), month: 'short' }).format(dateObj);
   const dayNum = new Intl.DateTimeFormat(undefined, { timeZone: currentTimezone(), day: '2-digit' }).format(dateObj);
   const timeStr = formatTimeOnly(meeting.startAt);
-  return `<div data-upcoming-meeting="${escapeHtml(meeting.id)}" class="flex cursor-pointer flex-col justify-between gap-3 rounded-xl px-2 py-3 transition hover:bg-slate-50 dark:hover:bg-slate-800/50 sm:flex-row sm:items-center"><div class="flex min-w-0 items-center gap-3.5"><div class="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50/90 text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/60 dark:text-indigo-300"><span class="text-[9px] font-black uppercase leading-none">${escapeHtml(monthShort)}</span><span class="mt-0.5 font-['Space_Grotesk'] text-sm font-bold leading-none">${escapeHtml(dayNum)}</span></div><div class="min-w-0 flex-1"><p class="truncate text-sm font-extrabold text-slate-800 dark:text-slate-100">${escapeHtml(meeting.title)}</p><p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400"><span>◷ ${escapeHtml(timeStr)}</span><span>· ${escapeHtml(meeting.timezone)}</span>${meeting.room ? `<span>· ▣ ${escapeHtml(meeting.room)}</span>` : ''}<span>· Host: ${escapeHtml(meeting.organizer?.name || 'Organizer')}</span></p></div></div><span class="status-pill status-scheduled self-start shrink-0 sm:self-center">${meeting.participants.length} participant${meeting.participants.length === 1 ? '' : 's'}</span></div>`;
+  return `<div data-upcoming-meeting="${escapeHtml(meeting.id)}" class="flex cursor-pointer flex-wrap items-center justify-between gap-2.5 rounded-xl px-2 py-2.5 transition hover:bg-slate-50 dark:hover:bg-slate-800/50"><div class="flex min-w-0 flex-1 items-center gap-3"><div class="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50/90 text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/60 dark:text-indigo-300"><span class="text-[9px] font-black uppercase leading-none">${escapeHtml(monthShort)}</span><span class="mt-0.5 font-['Space_Grotesk'] text-sm font-bold leading-none">${escapeHtml(dayNum)}</span></div><div class="min-w-0 flex-1"><p class="truncate text-sm font-extrabold text-slate-800 dark:text-slate-100">${escapeHtml(meeting.title)}</p><p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400"><span>◷ ${escapeHtml(timeStr)}</span><span>· ${escapeHtml(meeting.timezone)}</span>${meeting.room ? `<span>· ▣ ${escapeHtml(meeting.room)}</span>` : ''}<span>· Host: ${escapeHtml(meeting.organizer?.name || 'Organizer')}</span></p></div></div><span class="status-pill status-scheduled shrink-0">${meeting.participants.length} participant${meeting.participants.length === 1 ? '' : 's'}</span></div>`;
 }
 
 function participantOptions() {
@@ -873,12 +1125,18 @@ function renderCalPicker() {
   `;
 }
 
-function openCalPickerModal() {
+function openCalPickerModal(target = 'meetings') {
   const modal = $('#cal-picker-modal');
   if (!modal) return;
-  const fallbackDate = state.calendarSelectedDate || dateKeyInTimezone(new Date());
+  state.pickerTarget = target;
+  const todayKey = dateKeyInTimezone(new Date());
+  const fallbackDate = target === 'profile'
+    ? (state.profileFilterDate || todayKey)
+    : (state.calendarSelectedDate || todayKey);
   state.pickerDate = fallbackDate;
-  state.pickerMonth = state.calendarMonth || fallbackDate.slice(0, 7);
+  state.pickerMonth = target === 'profile'
+    ? (state.profileFilterMonth || fallbackDate.slice(0, 7))
+    : (state.calendarMonth || fallbackDate.slice(0, 7));
   state.pickerMode = 'days';
   renderCalPicker();
   if (typeof modal.showModal === 'function') {
@@ -909,12 +1167,29 @@ function renderMeetings() {
     return `${meeting.title} ${meeting.description} ${meeting.timezone} ${meeting.room || ''} ${meeting.organizer?.name || ''} ${meeting.participants.map((participant) => participant.user?.name || '').join(' ')}`.toLowerCase().includes(query);
   }).sort((a, b) => new Date(a.startAt) - new Date(b.startAt));
   if (state.meetingsView === 'list') {
-    if (!meetings.length) {
-      container.innerHTML = '<div class="empty-state">No meetings match the current filter.</div>';
-      return;
-    }
-    container.innerHTML = meetings.map(meetingCard).join('');
+    const listPageData = paginateSlice(meetings, state.meetingsListPage, state.meetingsListPageSize);
+    state.meetingsListPage = listPageData.page;
+    container.innerHTML = listPageData.items.length
+      ? listPageData.items.map(meetingCard).join('')
+      : '<div class="empty-state">No meetings match the current filter.</div>';
+    renderPaginationBar({
+      paginationSelector: '#meetings-list-pagination',
+      summarySelector: '#meetings-list-page-summary',
+      controlsSelector: '#meetings-list-page-controls',
+      total: meetings.length,
+      page: listPageData.page,
+      pageSize: listPageData.pageSize,
+      startIndex: listPageData.startIndex,
+      endIndex: listPageData.endIndex,
+      dataAttr: 'data-meetings-list-page',
+      itemWord: 'meeting'
+    });
     return;
+  }
+  const listPagination = $('#meetings-list-pagination');
+  if (listPagination) {
+    listPagination.classList.add('hidden');
+    listPagination.classList.remove('flex');
   }
   renderMeetingsCalendar(container, meetings);
 }
@@ -951,18 +1226,17 @@ function meetingCard(meeting) {
       <div class="flex flex-wrap gap-2 lg:justify-end">${responseButtons || adminStatusActions}</div>
     </div>
     ${meeting.status === 'cancelled' && meeting.cancellationReason ? `<p class="mt-4 rounded-xl border border-rose-200/70 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300">${escapeHtml(meeting.cancellationReason)}</p>` : ''}
-    <div class="mt-5 border-t border-slate-100 pt-4 dark:border-slate-800"><div class="mb-2 flex items-center justify-between"><p class="text-[10px] font-black uppercase tracking-[.15em] text-slate-600 dark:text-slate-400">Participants · ${meeting.participants.length}</p><p class="text-[10px] font-semibold text-slate-600 dark:text-slate-400">Host: ${escapeHtml(meeting.organizer?.name || 'Organizer')}</p></div><div class="flex flex-wrap gap-2">${meeting.participants.map((participant) => participantChip(meeting, participant, isAdmin)).join('')}</div></div>
+    <div class="mt-5 border-t border-slate-100 pt-4 dark:border-slate-800"><div class="mb-2 flex items-center justify-between"><p class="text-[10px] font-black uppercase tracking-[.15em] text-slate-600 dark:text-slate-400">Participants · ${meeting.participants.length}</p><p class="text-[10px] font-semibold text-slate-600 dark:text-slate-400">Host: ${escapeHtml(meeting.organizer?.name || 'Organizer')}</p></div><div class="flex flex-wrap items-start gap-2">${meeting.participants.map((participant) => participantChip(meeting, participant)).join('')}</div></div>
   </article>`;
 }
 
-function participantChip(meeting, participant, isAdmin) {
+function participantChip(meeting, participant) {
   const user = participant.user || {};
   const reasonText = participant.absenceReason ? `Reason: ${participant.absenceReason}` : '';
-  const reasonBadge = participant.absenceReason ? `<span class="block text-[9px] font-semibold text-amber-600 dark:text-amber-400 italic" title="${escapeHtml(participant.absenceReason)}">"${escapeHtml(participant.absenceReason)}"</span>` : '';
-  if (isAdmin) {
-    return `<div class="participant-chip" title="${escapeHtml(reasonText)}"><div><span>${escapeHtml(user.name || 'Unknown')}</span>${reasonBadge}</div><select class="mini-status rounded border-0 bg-transparent p-0 font-extrabold outline-none" data-meeting-id="${meeting.id}" data-participant-id="${user.id}" aria-label="Update participant status"><option value="pending" ${participant.status === 'pending' ? 'selected' : ''}>Pending</option><option value="attending" ${participant.status === 'attending' ? 'selected' : ''}>Attending</option><option value="absent" ${participant.status === 'absent' ? 'selected' : ''}>Absent</option><option value="busy" ${participant.status === 'busy' ? 'selected' : ''}>Lobby busy</option></select></div>`;
-  }
-  return `<span class="participant-chip flex-col !items-start" title="${escapeHtml(reasonText)}"><div class="flex items-center gap-1.5"><span>${escapeHtml(user.name || 'Participant')}</span><span class="mini-status status-${escapeHtml(participant.status)}">${escapeHtml(participant.status === 'busy' ? 'lobby busy' : participant.status)}</span></div>${reasonBadge}</span>`;
+  const reasonBadge = participant.absenceReason
+    ? `<span class="participant-reason" title="${escapeHtml(participant.absenceReason)}"><span class="participant-reason-label">Reason</span><span>${escapeHtml(participant.absenceReason)}</span></span>`
+    : '';
+  return `<span class="participant-chip flex-col !items-start" title="${escapeHtml(reasonText)}"><div class="flex w-full items-center justify-between gap-2"><span>${escapeHtml(user.name || 'Participant')}</span><span class="mini-status status-${escapeHtml(participant.status)}">${escapeHtml(participant.status === 'busy' ? 'lobby busy' : participant.status)}</span></div>${reasonBadge}</span>`;
 }
 
 function renderEmployees() {
@@ -978,12 +1252,12 @@ function renderEmployees() {
       ? Math.round(allEmployees.reduce((sum, u) => sum + Number(employeeStats.get(u.id)?.attendanceRate || 0), 0) / allEmployees.length)
       : 0;
     const avgRating = allEmployees.length
-      ? (allEmployees.reduce((sum, u) => sum + Number(u.performanceRating || 0), 0) / allEmployees.length).toFixed(1)
+      ? (allEmployees.reduce((sum, u) => sum + calculateAutoPerformanceRating(u.id), 0) / allEmployees.length).toFixed(1)
       : '0.0';
     summaryBar.innerHTML = `
       <div class="panel !p-4"><p class="eyebrow">Total employees</p><p class="mt-1.5 font-['Space_Grotesk'] text-2xl font-bold text-slate-800 dark:text-slate-100">${allEmployees.length}</p><p class="mt-0.5 text-xs font-semibold text-slate-600 dark:text-slate-400">Active workspace members</p></div>
       <div class="panel !p-4"><p class="eyebrow">Avg. attendance</p><p class="mt-1.5 font-['Space_Grotesk'] text-2xl font-bold text-emerald-700 dark:text-emerald-400">${avgRate}%</p><p class="mt-0.5 text-xs font-semibold text-slate-600 dark:text-slate-400">Across scheduled meetings</p></div>
-      <div class="panel !p-4"><p class="eyebrow">Avg. rating</p><p class="mt-1.5 font-['Space_Grotesk'] text-2xl font-bold text-indigo-700 dark:text-indigo-400">${avgRating} ★</p><p class="mt-0.5 text-xs font-semibold text-slate-600 dark:text-slate-400">Out of 5.0 performance score</p></div>
+      <div class="panel !p-4"><p class="eyebrow">Avg. rating</p><p class="mt-1.5 font-['Space_Grotesk'] text-2xl font-bold text-indigo-700 dark:text-indigo-400">${avgRating} ★</p><p class="mt-0.5 text-xs font-semibold text-slate-600 dark:text-slate-400">Auto-calculated (out of 5.0)</p></div>
     `;
   }
 
@@ -1012,7 +1286,7 @@ function renderEmployees() {
       <td><span class="text-[11px] font-semibold">${escapeHtml(user.timezone || 'UTC')}</span></td>
       <td><span title="${escapeHtml(meetingTitles)}" class="font-extrabold">${assignedMeetings.length}</span><small class="mt-1 block max-w-[170px] truncate text-[10px] text-slate-600 dark:text-slate-400" title="${escapeHtml(meetingTitles)}">${escapeHtml(meetingTitles)}</small></td>
       <td><span class="font-black ${badgeClass}">${rate}%</span></td>
-      <td data-no-row-nav="1"><div class="flex items-center gap-2"><input class="rating-input" type="number" min="0" max="5" step="0.1" value="${Number(user.performanceRating || 0).toFixed(1)}" data-rating-id="${user.id}" aria-label="Performance rating for ${escapeHtml(user.name)}" /><button type="button" class="save-rating" data-save-rating="${user.id}">Save</button></div></td>
+      <td><span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-extrabold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300" title="Auto-calculated based on attendance & meetings">${calculateAutoPerformanceRating(user.id).toFixed(1)} ★</span></td>
       <td><button type="button" class="tiny-button" data-open-employee-profile="${escapeHtml(user.id)}">View profile →</button></td>
     </tr>`;
   }).join('');
@@ -1024,6 +1298,10 @@ function openEmployeeProfile(userId, backPage = null) {
   if (!user) return;
   state.selectedEmployeeId = user.id;
   state.employeeProfileTab = state.employeeProfileTab || 'attended';
+  state.profileTabPage = 1;
+  state.profileFilterMode = 'all';
+  state.profileFilterMonth = dateKeyInTimezone(new Date()).slice(0, 7);
+  state.profileFilterDate = '';
   if (backPage) {
     state.profileBackPage = backPage;
   } else if (state.page !== 'employee-profile') {
@@ -1033,11 +1311,21 @@ function openEmployeeProfile(userId, backPage = null) {
   renderEmployeeProfile();
 }
 
+function matchesProfileDateFilter(iso) {
+  if (state.profileFilterMode === 'all') return true;
+  const key = dateKeyInTimezone(iso);
+  if (!key) return false;
+  if (state.profileFilterMode === 'date') return key === state.profileFilterDate;
+  if (state.profileFilterMode === 'month') return key.startsWith(`${state.profileFilterMonth}-`);
+  return true;
+}
+
 function buildEmployeeProfileData(emp) {
   const empId = emp.id;
   const now = Date.now();
   const involved = state.meetings.filter((meeting) =>
-    meeting.organizer?.id === empId || meeting.participants.some((p) => p.user?.id === empId)
+    (meeting.organizer?.id === empId || meeting.participants.some((p) => p.user?.id === empId))
+    && matchesProfileDateFilter(meeting.startAt)
   ).sort((a, b) => new Date(b.startAt) - new Date(a.startAt));
 
   const participantRecord = (meeting) => meeting.participants.find((p) => p.user?.id === empId) || null;
@@ -1048,7 +1336,7 @@ function buildEmployeeProfileData(emp) {
   const upcoming = involved
     .filter((m) => m.status === 'scheduled' && new Date(m.endAt).getTime() >= now)
     .sort((a, b) => new Date(a.startAt) - new Date(b.startAt));
-  const empRequests = state.meetingRequests.filter((r) => r.requester?.id === empId);
+  const empRequests = state.meetingRequests.filter((r) => r.requester?.id === empId && matchesProfileDateFilter(r.requestedStartAt));
 
   const tasksAssigned = [];
   involved.forEach((m) => {
@@ -1179,7 +1467,12 @@ function renderEmployeeProfile() {
   const data = buildEmployeeProfileData(emp);
   const stats = (state.analytics?.attendance || []).find((a) => a.userId === emp.id);
   const assignedCount = data.participation.assignedList.length;
-  const rate = stats ? Number(stats.attendanceRate || 0) : (assignedCount ? Math.round((data.attended.length / assignedCount) * 100) : 0);
+  const isFiltered = state.profileFilterMode !== 'all';
+  const rate = !isFiltered && stats
+    ? Number(stats.attendanceRate || 0)
+    : (assignedCount ? Math.round((data.attended.length / assignedCount) * 100) : 0);
+  const overallRating = calculateAutoPerformanceRating(emp.id, false);
+  const displayRating = isFiltered ? calculateAutoPerformanceRating(emp.id, true) : overallRating;
 
   if ($('#employee-profile-back-label')) {
     $('#employee-profile-back-label').textContent = state.profileBackPage === 'dashboard' ? 'Back to Dashboard' : 'Back to Employees';
@@ -1197,10 +1490,15 @@ function renderEmployeeProfile() {
     statusBadge.textContent = emp.active === false ? 'Inactive' : 'Active';
     statusBadge.className = `status-pill ${emp.active === false ? 'status-absent' : 'status-attending'}`;
   }
-  if ($('#emp-prof-rating-input')) $('#emp-prof-rating-input').value = Number(emp.performanceRating || 0).toFixed(1);
+  if ($('#emp-prof-rating-badge')) $('#emp-prof-rating-badge').textContent = `${overallRating.toFixed(1)} ★`;
   if ($('#emp-prof-kpi-attendance')) $('#emp-prof-kpi-attendance').textContent = `${rate}%`;
   if ($('#emp-prof-kpi-attendance-sub')) $('#emp-prof-kpi-attendance-sub').textContent = `${data.attended.length} of ${assignedCount} attended`;
-  if ($('#emp-prof-kpi-rating')) $('#emp-prof-kpi-rating').textContent = `${Number(emp.performanceRating || 0).toFixed(1)} ★`;
+  if ($('#emp-prof-kpi-rating')) $('#emp-prof-kpi-rating').textContent = `${displayRating.toFixed(1)} ★`;
+  if ($('#emp-prof-kpi-rating-sub')) {
+    $('#emp-prof-kpi-rating-sub').textContent = isFiltered
+      ? 'Auto · Selected period (5.0)'
+      : 'Auto · Based on attendance & meetings';
+  }
   if ($('#emp-prof-kpi-assigned')) $('#emp-prof-kpi-assigned').textContent = assignedCount;
   if ($('#emp-prof-kpi-upcoming-sub')) $('#emp-prof-kpi-upcoming-sub').textContent = `${data.upcoming.length} upcoming`;
   if ($('#emp-prof-kpi-organized')) $('#emp-prof-kpi-organized').textContent = data.organized.length;
@@ -1221,6 +1519,25 @@ function renderEmployeeProfile() {
 
   const tabsContainer = $('#employee-profile-tabs');
   const contentContainer = $('#employee-profile-tab-content');
+  const todayKey = dateKeyInTimezone(new Date());
+  const activeMonthKey = state.profileFilterMonth || todayKey.slice(0, 7);
+  if ($('#emp-cal-label')) {
+    if (state.profileFilterMode === 'date' && state.profileFilterDate) {
+      const [y, m, d] = state.profileFilterDate.split('-').map(Number);
+      $('#emp-cal-label').textContent = new Intl.DateTimeFormat(undefined, { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(Date.UTC(y, m - 1, d)));
+    } else {
+      $('#emp-cal-label').textContent = monthLabel(activeMonthKey);
+    }
+  }
+  if ($('#emp-cal-today')) {
+    const isTodayFilter = state.profileFilterMode === 'date' && state.profileFilterDate === todayKey;
+    $('#emp-cal-today').classList.toggle('!border-indigo-600', isTodayFilter);
+    $('#emp-cal-today').classList.toggle('!bg-indigo-600', isTodayFilter);
+    $('#emp-cal-today').classList.toggle('!text-white', isTodayFilter);
+  }
+  if ($('#emp-cal-all')) {
+    $('#emp-cal-all').classList.toggle('hidden', state.profileFilterMode === 'all');
+  }
   if (tabsContainer) {
     tabsContainer.innerHTML = tabs.map((tab) => `
       <button type="button" role="tab" aria-selected="${state.employeeProfileTab === tab.id}" data-emp-tab="${tab.id}" class="profile-tab ${state.employeeProfileTab === tab.id ? 'active' : ''}">
@@ -1249,29 +1566,82 @@ function renderEmployeeProfile() {
     `).join('')}</div>`;
   };
 
+  let activeItems = [];
+  let activeWord = 'item';
   switch (state.employeeProfileTab) {
     case 'attended':
-      contentContainer.innerHTML = data.attended.length
-        ? `<div class="space-y-3">${data.attended.map((m) => profileMeetingItemCard(m, emp.id)).join('')}</div>`
+      activeItems = data.attended;
+      activeWord = 'meeting';
+      break;
+    case 'organized':
+      activeItems = data.organized;
+      activeWord = 'meeting';
+      break;
+    case 'history':
+      activeItems = data.history;
+      activeWord = 'meeting';
+      break;
+    case 'summaries':
+      activeItems = data.summaries;
+      activeWord = 'summary';
+      break;
+    case 'tasks_assigned':
+      activeItems = data.tasksAssigned;
+      activeWord = 'item';
+      break;
+    case 'action_items':
+      activeItems = data.actionItems;
+      activeWord = 'item';
+      break;
+    case 'pending_tasks':
+      activeItems = data.pendingTasks;
+      activeWord = 'task';
+      break;
+    case 'completed_tasks':
+      activeItems = data.completedTasks;
+      activeWord = 'task';
+      break;
+    case 'participation':
+      activeItems = data.participation.assignedList;
+      activeWord = 'record';
+      break;
+    case 'upcoming':
+      activeItems = data.upcoming;
+      activeWord = 'meeting';
+      break;
+    default:
+      activeItems = [];
+  }
+
+  const profilePageData = paginateSlice(activeItems, state.profileTabPage, state.profileTabPageSize);
+  state.profileTabPage = profilePageData.page;
+  const pagedItems = profilePageData.items;
+
+  switch (state.employeeProfileTab) {
+    case 'attended':
+      contentContainer.innerHTML = pagedItems.length
+        ? `<div class="space-y-3">${pagedItems.map((m) => profileMeetingItemCard(m, emp.id)).join('')}</div>`
         : '<div class="empty-state">No attended meetings recorded for this employee yet.</div>';
       break;
     case 'organized':
-      contentContainer.innerHTML = data.organized.length
-        ? `<div class="space-y-3">${data.organized.map((m) => profileMeetingItemCard(m, emp.id)).join('')}</div>`
+      contentContainer.innerHTML = pagedItems.length
+        ? `<div class="space-y-3">${pagedItems.map((m) => profileMeetingItemCard(m, emp.id)).join('')}</div>`
         : '<div class="empty-state">This employee has not organized any meetings yet.</div>';
       break;
     case 'history':
-      contentContainer.innerHTML = data.history.length
-        ? `<div class="space-y-3">${data.history.map((m) => {
-            const p = m.participants.find((item) => item.user?.id === emp.id);
-            const extra = p?.absenceReason ? `<p class="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-400">Absence note: "${escapeHtml(p.absenceReason)}"</p>` : '';
-            return profileMeetingItemCard(m, emp.id, extra);
-          }).join('')}</div>`
+      contentContainer.innerHTML = pagedItems.length
+        ? `<div class="space-y-3">${pagedItems.map((m) => {
+          const p = m.participants.find((item) => item.user?.id === emp.id);
+          const extra = p?.absenceReason
+            ? `<div class="participant-reason mt-2.5 !w-auto max-w-full !text-xs"><span class="participant-reason-label">Absence reason</span><span>${escapeHtml(p.absenceReason)}</span></div>`
+            : '';
+          return profileMeetingItemCard(m, emp.id, extra);
+        }).join('')}</div>`
         : '<div class="empty-state">No past or completed meetings in history yet.</div>';
       break;
     case 'summaries':
-      contentContainer.innerHTML = data.summaries.length
-        ? `<div class="space-y-3">${data.summaries.map((m) => `
+      contentContainer.innerHTML = pagedItems.length
+        ? `<div class="space-y-3">${pagedItems.map((m) => `
             <article class="meeting-card">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">${statusPill(m.status)}<h4 class="meeting-title">${escapeHtml(m.title)}</h4></div>
@@ -1285,11 +1655,11 @@ function renderEmployeeProfile() {
         : '<div class="empty-state">No meeting summaries available yet.</div>';
       break;
     case 'tasks_assigned':
-      contentContainer.innerHTML = renderTaskList(data.tasksAssigned, 'No assigned tasks or preparation items found.');
+      contentContainer.innerHTML = renderTaskList(pagedItems, 'No assigned tasks or preparation items found.');
       break;
     case 'action_items':
-      contentContainer.innerHTML = data.actionItems.length
-        ? `<div class="space-y-3">${data.actionItems.map((item) => `
+      contentContainer.innerHTML = pagedItems.length
+        ? `<div class="space-y-3">${pagedItems.map((item) => `
             <div class="meeting-card">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="status-pill ${item.completed ? 'status-completed' : 'status-scheduled'}">${escapeHtml(item.type)}</span>
@@ -1302,10 +1672,10 @@ function renderEmployeeProfile() {
         : '<div class="empty-state">No action items or key decisions recorded yet.</div>';
       break;
     case 'pending_tasks':
-      contentContainer.innerHTML = renderTaskList(data.pendingTasks, 'All caught up — no pending tasks!');
+      contentContainer.innerHTML = renderTaskList(pagedItems, 'All caught up — no pending tasks!');
       break;
     case 'completed_tasks':
-      contentContainer.innerHTML = renderTaskList(data.completedTasks, 'No completed tasks yet.');
+      contentContainer.innerHTML = renderTaskList(pagedItems, 'No completed tasks yet.');
       break;
     case 'participation': {
       const { assignedList, counts } = data.participation;
@@ -1329,18 +1699,102 @@ function renderEmployeeProfile() {
           `).join('')}
         </div>
         <div class="mt-5 space-y-3">
-          ${assignedList.length ? assignedList.map((m) => profileMeetingItemCard(m, emp.id)).join('') : '<div class="empty-state">No meeting participation records yet.</div>'}
+          ${pagedItems.length ? pagedItems.map((m) => profileMeetingItemCard(m, emp.id)).join('') : '<div class="empty-state">No meeting participation records yet.</div>'}
         </div>
       `;
       break;
     }
     case 'upcoming':
-      contentContainer.innerHTML = data.upcoming.length
-        ? `<div class="space-y-3">${data.upcoming.map((m) => profileMeetingItemCard(m, emp.id)).join('')}</div>`
+      contentContainer.innerHTML = pagedItems.length
+        ? `<div class="space-y-3">${pagedItems.map((m) => profileMeetingItemCard(m, emp.id)).join('')}</div>`
         : '<div class="empty-state">No upcoming meetings scheduled for this employee.</div>';
       break;
     default:
       contentContainer.innerHTML = '';
+  }
+
+  renderPaginationBar({
+    paginationSelector: '#employee-profile-pagination',
+    summarySelector: '#employee-profile-page-summary',
+    controlsSelector: '#employee-profile-page-controls',
+    total: activeItems.length,
+    page: profilePageData.page,
+    pageSize: profilePageData.pageSize,
+    startIndex: profilePageData.startIndex,
+    endIndex: profilePageData.endIndex,
+    dataAttr: 'data-profile-tab-page',
+    itemWord: activeWord
+  });
+}
+
+function paginateSlice(items, page, pageSize) {
+  const safeSize = Number(pageSize) || 5;
+  const total = items.length;
+  const totalPages = Math.max(1, Math.ceil(total / safeSize));
+  const safePage = Math.min(Math.max(1, Number(page) || 1), totalPages);
+  const startIndex = (safePage - 1) * safeSize;
+  const endIndex = Math.min(startIndex + safeSize, total);
+  return {
+    items: items.slice(startIndex, endIndex),
+    page: safePage,
+    pageSize: safeSize,
+    total,
+    totalPages,
+    startIndex,
+    endIndex
+  };
+}
+
+function renderPaginationBar({
+  paginationSelector,
+  summarySelector,
+  controlsSelector,
+  total,
+  page,
+  pageSize,
+  startIndex,
+  endIndex,
+  dataAttr,
+  itemWord = 'item',
+  showWhenEmpty = true
+}) {
+  const pagination = $(paginationSelector);
+  const summary = $(summarySelector);
+  const controls = $(controlsSelector);
+  if (!total && !showWhenEmpty) {
+    if (pagination) {
+      pagination.classList.add('hidden');
+      pagination.classList.remove('flex');
+    }
+    if (controls) controls.innerHTML = '';
+    return;
+  }
+
+  const totalPages = Math.max(1, Math.ceil(total / (Number(pageSize) || 5)));
+  if (pagination) {
+    pagination.classList.remove('hidden');
+    pagination.classList.add('flex');
+  }
+  const plural = total === 1 ? itemWord : (itemWord === 'summary' ? 'summaries' : `${itemWord}s`);
+  if (summary) {
+    summary.textContent = total
+      ? `Showing ${startIndex + 1}–${endIndex} of ${total} ${plural}`
+      : `Showing 0–0 of 0 ${plural}`;
+  }
+  if (controls) {
+    const baseBtn = 'inline-flex h-8 min-w-[32px] items-center justify-center rounded-lg border px-2.5 text-xs font-bold transition';
+    const inactiveBtn = 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-500 dark:hover:text-indigo-300';
+    const activeBtn = 'border-indigo-600 bg-indigo-600 text-white shadow-sm';
+    const disabledBtn = 'disabled:cursor-not-allowed disabled:opacity-45';
+    const pages = auditPageNumbers(page, totalPages);
+
+    controls.innerHTML = [
+      `<button type="button" ${dataAttr}="${page - 1}" ${!total || page <= 1 ? 'disabled' : ''} class="${baseBtn} ${inactiveBtn} ${disabledBtn}">Prev</button>`,
+      ...pages.map((item) => item === '...'
+        ? '<span class="px-1.5 text-xs font-bold text-slate-600 dark:text-slate-400">…</span>'
+        : `<button type="button" ${dataAttr}="${item}" ${item === page ? 'aria-current="page"' : ''} class="${baseBtn} ${item === page ? activeBtn : inactiveBtn}">${item}</button>`),
+      `<button type="button" ${dataAttr}="${page + 1}" ${!total || page >= totalPages ? 'disabled' : ''} class="${baseBtn} ${inactiveBtn} ${disabledBtn}">Next</button>`
+    ].join('');
   }
 }
 
@@ -1774,17 +2228,6 @@ async function runAutomation() {
   }
 }
 
-async function updateParticipantAdmin(meetingId, userId, status) {
-  try {
-    await api(`/api/meetings/${meetingId}/participants/${userId}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
-    showToast('Participant status updated.', 'success');
-    await loadWorkspace();
-    await refreshAudit();
-  } catch (error) {
-    showToast(displayConflictError(error), 'error');
-  }
-}
-
 async function approveMeetingRequest(requestId) {
   const input = document.querySelector(`[data-request-room="${CSS.escape(requestId)}"]`);
   const allowConflictsInput = document.querySelector(`[data-request-allow-conflicts="${CSS.escape(requestId)}"]`);
@@ -1819,23 +2262,6 @@ async function rejectMeetingRequest(requestId) {
     showToast('Meeting request rejected.', 'success');
     await reloadAnalyticsAndRender();
     await refreshAudit();
-  } catch (error) {
-    showToast(error.message, 'error');
-  }
-}
-
-async function saveRating(userId, overrideRating = null) {
-  const input = $(`[data-rating-id="${CSS.escape(userId)}"]`);
-  const rating = overrideRating !== null ? Number(overrideRating) : Number(input?.value);
-  if (!Number.isFinite(rating) || rating < 0 || rating > 5) return showToast('Rating must be between 0 and 5.', 'error');
-  try {
-    const result = await api(`/api/users/${userId}`, { method: 'PATCH', body: JSON.stringify({ performanceRating: rating }) });
-    const index = state.users.findIndex((user) => user.id === userId);
-    if (index >= 0) state.users[index] = result.user;
-    if (state.user?.id === userId) state.user = result.user;
-    await reloadAnalyticsAndRender();
-    await refreshAudit();
-    showToast('Performance rating saved.', 'success');
   } catch (error) {
     showToast(error.message, 'error');
   }
@@ -1975,6 +2401,7 @@ function bindEvents() {
     toggleSidebar(false);
     closeScheduleModal();
     closeRequestModal();
+    closeCalPickerModal();
     try { $('#profile-popover')?.hidePopover?.(); } catch (_) { /* ignore if not open */ }
     state.token = '';
     state.user = null;
@@ -1995,6 +2422,10 @@ function bindEvents() {
     openScheduleModal();
   });
   $('#dashboard-quick-request')?.addEventListener('click', () => {
+    showPage('meetings');
+    openRequestModal();
+  });
+  $('#my-requests-new-btn')?.addEventListener('click', () => {
     showPage('meetings');
     openRequestModal();
   });
@@ -2070,13 +2501,27 @@ function bindEvents() {
     toggleSidebar(false);
   }));
 
-  $('#meeting-search')?.addEventListener('input', renderMeetings);
-  $('#meeting-status-filter').addEventListener('change', renderMeetings);
+  $('#meeting-search')?.addEventListener('input', () => { state.meetingsListPage = 1; renderMeetings(); });
+  $('#meeting-status-filter').addEventListener('change', () => { state.meetingsListPage = 1; renderMeetings(); });
   $('#meetings-view-toggle')?.addEventListener('click', (event) => {
     const button = event.target.closest('[data-meetings-view]');
     if (!button) return;
     state.meetingsView = button.dataset.meetingsView === 'list' ? 'list' : 'calendar';
     $$('#meetings-view-toggle [data-meetings-view]').forEach((item) => item.classList.toggle('active', item === button));
+    renderMeetings();
+  });
+  $('#meetings-list-page-controls')?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-meetings-list-page]');
+    if (!button || button.disabled) return;
+    const nextPage = Number(button.dataset.meetingsListPage);
+    if (!Number.isFinite(nextPage)) return;
+    state.meetingsListPage = nextPage;
+    renderMeetings();
+    $('#meetings-list')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('#meetings-list-page-size')?.addEventListener('change', (event) => {
+    state.meetingsListPageSize = Number(event.target.value) || 5;
+    state.meetingsListPage = 1;
     renderMeetings();
   });
   $('#employee-search').addEventListener('input', renderEmployees);
@@ -2143,10 +2588,6 @@ function bindEvents() {
     const action = event.target.closest('[data-meeting-action]');
     if (action) updateMeetingStatus(action.dataset.meetingId, action.dataset.meetingAction === 'complete' ? 'completed' : 'cancelled');
   });
-  $('#meetings-list').addEventListener('change', (event) => {
-    const select = event.target.closest('[data-participant-id]');
-    if (select) updateParticipantAdmin(select.dataset.meetingId, select.dataset.participantId, select.value);
-  });
   $('#cal-picker-prev')?.addEventListener('click', () => {
     state.pickerMode = 'days';
     state.pickerMonth = shiftMonthKey(state.pickerMonth || dateKeyInTimezone(new Date()).slice(0, 7), -1);
@@ -2187,6 +2628,15 @@ function bindEvents() {
   });
   $('#cal-picker-clear')?.addEventListener('click', () => {
     const todayKey = dateKeyInTimezone(new Date());
+    if (state.pickerTarget === 'profile') {
+      state.profileFilterMode = 'all';
+      state.profileFilterDate = '';
+      state.profileFilterMonth = todayKey.slice(0, 7);
+      state.profileTabPage = 1;
+      closeCalPickerModal();
+      renderEmployeeProfile();
+      return;
+    }
     state.pickerDate = todayKey;
     state.pickerMonth = todayKey.slice(0, 7);
     state.pickerMode = 'days';
@@ -2195,6 +2645,15 @@ function bindEvents() {
   $('#cal-picker-cancel')?.addEventListener('click', closeCalPickerModal);
   $('#cal-picker-ok')?.addEventListener('click', () => {
     const picked = state.pickerDate || dateKeyInTimezone(new Date());
+    if (state.pickerTarget === 'profile') {
+      state.profileFilterDate = picked;
+      state.profileFilterMonth = picked.slice(0, 7);
+      state.profileFilterMode = 'date';
+      state.profileTabPage = 1;
+      closeCalPickerModal();
+      renderEmployeeProfile();
+      return;
+    }
     state.calendarMonth = picked.slice(0, 7);
     state.calendarSelectedDate = picked;
     closeCalPickerModal();
@@ -2203,23 +2662,94 @@ function bindEvents() {
   $('#cal-picker-modal')?.addEventListener('click', (event) => {
     if (event.target === event.currentTarget) closeCalPickerModal();
   });
+  $('#admin-dashboard-tabs')?.addEventListener('click', (event) => {
+    const tabBtn = event.target.closest('[data-admin-dash-tab]');
+    if (!tabBtn) return;
+    state.adminDashboardTab = tabBtn.dataset.adminDashTab;
+    renderAdminDashboardTabs();
+  });
+  $('#employee-dashboard-tabs')?.addEventListener('click', (event) => {
+    const tabBtn = event.target.closest('[data-emp-dash-tab]');
+    if (!tabBtn) return;
+    state.employeeDashboardTab = tabBtn.dataset.empDashTab;
+    renderAdminDashboardTabs();
+  });
+  $('#my-requests-page-controls')?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-my-req-page]');
+    if (!button || button.disabled) return;
+    const nextPage = Number(button.dataset.myReqPage);
+    if (!Number.isFinite(nextPage)) return;
+    state.myReqPage = nextPage;
+    renderMeetingRequests();
+    $('#employee-my-requests-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('#my-requests-page-size')?.addEventListener('change', (event) => {
+    state.myReqPageSize = Number(event.target.value) || 5;
+    state.myReqPage = 1;
+    renderMeetingRequests();
+  });
+  $('#employee-pending-requests-page-controls')?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-emp-pending-req-page]');
+    if (!button || button.disabled) return;
+    const nextPage = Number(button.dataset.empPendingReqPage);
+    if (!Number.isFinite(nextPage)) return;
+    state.empPendingReqPage = nextPage;
+    renderMeetingRequests();
+    $('#employee-pending-requests-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('#employee-pending-requests-page-size')?.addEventListener('change', (event) => {
+    state.empPendingReqPageSize = Number(event.target.value) || 5;
+    state.empPendingReqPage = 1;
+    renderMeetingRequests();
+  });
+  $('#upcoming-page-controls')?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-upcoming-page]');
+    if (!button || button.disabled) return;
+    const nextPage = Number(button.dataset.upcomingPage);
+    if (!Number.isFinite(nextPage)) return;
+    state.upcomingPage = nextPage;
+    renderDashboard();
+    $('#upcoming-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('#upcoming-page-size')?.addEventListener('change', (event) => {
+    state.upcomingPageSize = Number(event.target.value) || 5;
+    state.upcomingPage = 1;
+    renderDashboard();
+  });
+  $('#pending-requests-page-controls')?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-pending-req-page]');
+    if (!button || button.disabled) return;
+    const nextPage = Number(button.dataset.pendingReqPage);
+    if (!Number.isFinite(nextPage)) return;
+    state.pendingReqPage = nextPage;
+    renderMeetingRequests();
+    $('#admin-pending-requests-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('#pending-requests-page-size')?.addEventListener('change', (event) => {
+    state.pendingReqPageSize = Number(event.target.value) || 5;
+    state.pendingReqPage = 1;
+    renderMeetingRequests();
+  });
   $('#pending-requests-list').addEventListener('click', (event) => {
     const approve = event.target.closest('[data-approve-request]');
     if (approve) approveMeetingRequest(approve.dataset.approveRequest);
     const reject = event.target.closest('[data-reject-request]');
     if (reject) rejectMeetingRequest(reject.dataset.rejectRequest);
   });
-  $('#my-requests-list').addEventListener('click', (event) => {
+  $('#my-requests-list')?.addEventListener('click', (event) => {
+    const meetingBtn = event.target.closest('[data-upcoming-meeting]');
+    if (meetingBtn) {
+      jumpToMeetingById(meetingBtn.dataset.upcomingMeeting);
+      return;
+    }
+    const jump = event.target.closest('[data-page-jump]');
+    if (jump) showPage(jump.dataset.pageJump);
+  });
+  $('#employee-pending-requests-list')?.addEventListener('click', (event) => {
     const jump = event.target.closest('[data-page-jump]');
     if (jump) showPage(jump.dataset.pageJump);
   });
   $('#employees-table').addEventListener('click', (event) => {
-    const button = event.target.closest('[data-save-rating]');
-    if (button) {
-      event.stopPropagation();
-      saveRating(button.dataset.saveRating);
-      return;
-    }
     if (event.target.closest('[data-no-row-nav]')) return;
     const rowOrBtn = event.target.closest('[data-open-employee-profile]');
     if (rowOrBtn) openEmployeeProfile(rowOrBtn.dataset.openEmployeeProfile, 'employees');
@@ -2232,14 +2762,58 @@ function bindEvents() {
     const tabBtn = event.target.closest('[data-emp-tab]');
     if (!tabBtn) return;
     state.employeeProfileTab = tabBtn.dataset.empTab;
+    state.profileTabPage = 1;
+    renderEmployeeProfile();
+  });
+  $('#emp-cal-prev')?.addEventListener('click', () => {
+    const base = state.profileFilterMonth || dateKeyInTimezone(new Date()).slice(0, 7);
+    state.profileFilterMonth = shiftMonthKey(base, -1);
+    state.profileFilterDate = '';
+    state.profileFilterMode = 'month';
+    state.profileTabPage = 1;
+    renderEmployeeProfile();
+  });
+  $('#emp-cal-next')?.addEventListener('click', () => {
+    const base = state.profileFilterMonth || dateKeyInTimezone(new Date()).slice(0, 7);
+    state.profileFilterMonth = shiftMonthKey(base, 1);
+    state.profileFilterDate = '';
+    state.profileFilterMode = 'month';
+    state.profileTabPage = 1;
+    renderEmployeeProfile();
+  });
+  $('#emp-cal-picker-open')?.addEventListener('click', () => openCalPickerModal('profile'));
+  $('#emp-cal-today')?.addEventListener('click', () => {
+    const todayKey = dateKeyInTimezone(new Date());
+    state.profileFilterDate = todayKey;
+    state.profileFilterMonth = todayKey.slice(0, 7);
+    state.profileFilterMode = 'date';
+    state.profileTabPage = 1;
+    renderEmployeeProfile();
+  });
+  $('#emp-cal-all')?.addEventListener('click', () => {
+    state.profileFilterMode = 'all';
+    state.profileFilterDate = '';
+    state.profileFilterMonth = dateKeyInTimezone(new Date()).slice(0, 7);
+    state.profileTabPage = 1;
+    renderEmployeeProfile();
+  });
+  $('#employee-profile-page-controls')?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-profile-tab-page]');
+    if (!button || button.disabled) return;
+    const nextPage = Number(button.dataset.profileTabPage);
+    if (!Number.isFinite(nextPage)) return;
+    state.profileTabPage = nextPage;
+    renderEmployeeProfile();
+    $('#employee-profile-tab-content')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('#employee-profile-page-size')?.addEventListener('change', (event) => {
+    state.profileTabPageSize = Number(event.target.value) || 5;
+    state.profileTabPage = 1;
     renderEmployeeProfile();
   });
   $('#employee-profile-tab-content')?.addEventListener('click', (event) => {
     const meetingBtn = event.target.closest('[data-upcoming-meeting]');
     if (meetingBtn) jumpToMeetingById(meetingBtn.dataset.upcomingMeeting);
-  });
-  $('#emp-prof-save-rating')?.addEventListener('click', () => {
-    if (state.selectedEmployeeId) saveRating(state.selectedEmployeeId, $('#emp-prof-rating-input')?.value);
   });
   $('#audit-table')?.addEventListener('click', (event) => {
     const deleteBtn = event.target.closest('[data-delete-audit]');

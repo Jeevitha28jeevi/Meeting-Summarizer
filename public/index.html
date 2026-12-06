@@ -35,11 +35,11 @@
   </div>
 
   <!-- Login and registration -->
-  <section id="auth-screen" class="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-8">
+  <section id="auth-screen" class="relative flex min-h-screen items-center justify-center overflow-hidden px-3 py-4 sm:px-4 sm:py-8">
     <div class="auth-blob auth-blob-one"></div>
     <div class="auth-blob auth-blob-two"></div>
     <div
-      class="relative z-10 grid w-full max-w-6xl overflow-hidden rounded-[2rem] bg-white shadow-soft dark:bg-slate-900 lg:grid-cols-[1.05fr_.95fr]">
+      class="relative z-10 grid w-full max-w-6xl overflow-hidden rounded-2xl bg-white shadow-soft dark:bg-slate-900 sm:rounded-[2rem] lg:grid-cols-[1.05fr_.95fr]">
       <div
         class="hidden bg-gradient-to-br from-indigo-700 via-indigo-600 to-cyan-500 p-10 text-white lg:flex lg:flex-col lg:justify-between">
         <div>
@@ -85,7 +85,8 @@
         </div>
         <div class="mx-auto max-w-md">
           <div class="mb-8 flex rounded-2xl bg-slate-100 p-1 dark:bg-slate-800">
-            <button data-auth-tab="login" class="auth-tab active flex-1 rounded-xl px-2.5 py-2.5 text-xs font-bold sm:px-4 sm:text-sm">Sign
+            <button data-auth-tab="login"
+              class="auth-tab active flex-1 rounded-xl px-2.5 py-2.5 text-xs font-bold sm:px-4 sm:text-sm">Sign
               in</button>
             <button data-auth-tab="register"
               class="auth-tab flex-1 rounded-xl px-2.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-400 sm:px-4 sm:text-sm">Create
@@ -94,7 +95,7 @@
 
           <div id="login-panel">
             <p class="eyebrow">Welcome back</p>
-            <h2 class="mt-2 text-3xl font-black tracking-tight">Sign in to your workspace</h2>
+            <h2 class="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Sign in to your workspace</h2>
             <p class="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-400">Use an admin account to schedule and
               manage everything, or an employee account to respond to meetings.</p>
             <form id="login-form" class="mt-8 space-y-4">
@@ -139,7 +140,7 @@
 
           <div id="register-panel" class="hidden">
             <p class="eyebrow">Join the workspace</p>
-            <h2 class="mt-2 text-3xl font-black tracking-tight">Create an employee account</h2>
+            <h2 class="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Create an employee account</h2>
             <p class="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-400">New public registrations are employees.
               An administrator can create or promote users from the API.</p>
             <form id="register-form" class="mt-8 space-y-4">
@@ -231,21 +232,21 @@
                   class="absolute -right-1 -top-1 hidden h-4 min-w-[16px] rounded-full bg-rose-500 px-1 text-center text-[10px] font-black leading-4 text-white shadow-sm ring-2 ring-white dark:ring-slate-900">0</span>
               </button>
               <div id="notification-popover"
-                class="hidden absolute right-0 top-12 z-50 w-[min(360px,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-800 dark:bg-slate-900 backdrop-blur-lg">
+                class="notif-popover hidden absolute right-0 top-12 z-50 w-[min(370px,calc(100vw-2rem))] rounded-2xl p-4">
                 <div
-                  class="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-slate-800">
+                  class="notif-popover-header mb-3 flex items-center justify-between pb-2.5">
                   <div class="flex items-center gap-2">
-                    <h3 class="text-sm font-extrabold">Notifications</h3>
+                    <h3 class="notif-popover-heading text-sm font-extrabold">Notifications</h3>
                     <span id="notification-unread-count"
-                      class="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-black text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">0
-                      new</span>
+                      class="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-black text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">0
+                      unread</span>
                   </div>
-                  <button id="mark-all-read-btn"
-                    class="text-[11px] font-extrabold text-indigo-600 hover:underline dark:text-indigo-400">Mark all
+                  <button id="mark-all-read-btn" type="button"
+                    class="hidden text-[11px] font-extrabold text-indigo-600 transition hover:text-indigo-800 hover:underline disabled:pointer-events-none disabled:opacity-40 dark:text-indigo-400 dark:hover:text-indigo-300">Mark all
                     read</button>
                 </div>
-                <div id="notification-list" class="max-h-[340px] space-y-2 overflow-y-auto pr-1">
-                  <div class="empty-state py-6 text-xs text-slate-600 dark:text-slate-400">No notifications yet.</div>
+                <div id="notification-list" class="notif-scroll max-h-[min(340px,calc(100dvh-10rem))] space-y-1.5 overflow-y-auto pr-1">
+                  <div class="empty-state py-6 text-xs text-slate-600 dark:text-zinc-400">No notifications yet.</div>
                 </div>
               </div>
             </div>
@@ -324,7 +325,8 @@
                 </div>
                 <button id="dashboard-quick-schedule" type="button"
                   class="primary-button admin-only"><span>+</span><span>Schedule meeting</span></button>
-                <button id="dashboard-quick-request" type="button" class="primary-button employee-only"><span>+</span><span>Request meeting</span></button>
+                <button id="dashboard-quick-request" type="button"
+                  class="primary-button employee-only"><span>+</span><span>Request meeting</span></button>
               </div>
             </div>
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -363,7 +365,8 @@
                   <div id="status-chart-fallback" class="hidden"></div>
                 </div>
                 <div id="status-chart-summary"
-                  class="mt-4 grid grid-cols-1 gap-2.5 border-t border-slate-100 pt-4 dark:border-slate-800 min-[380px]:grid-cols-3"></div>
+                  class="mt-4 grid grid-cols-1 gap-2.5 border-t border-slate-100 pt-4 dark:border-slate-800 min-[380px]:grid-cols-3">
+                </div>
               </article>
               <article class="panel">
                 <div class="panel-heading">
@@ -377,37 +380,163 @@
               </article>
             </div>
 
-            <article class="panel mt-6">
-              <div class="panel-heading">
-                <div>
-                  <p class="eyebrow">Next on the calendar</p>
-                  <h3 class="panel-title">Upcoming meetings</h3>
-                </div><button class="text-sm font-bold text-indigo-600 hover:text-indigo-800 dark:text-indigo-300"
-                  data-page-jump="meetings">View calendar →</button>
+            <div id="admin-dashboard-tabbar" class="admin-only panel !px-4 !py-3 mt-6 sm:!px-5 sm:!py-3.5">
+              <div id="admin-dashboard-tabs" class="dash-tabs-scroll flex items-center gap-2 overflow-x-auto py-0.5" role="tablist"
+                aria-label="Admin dashboard sections">
+                <button type="button" class="profile-tab active" data-admin-dash-tab="upcoming" role="tab"
+                  aria-selected="true">
+                  <span>Upcoming Meetings</span>
+                  <span id="admin-tab-upcoming-count" class="profile-tab-count">0</span>
+                </button>
+                <button type="button" class="profile-tab" data-admin-dash-tab="pending" role="tab"
+                  aria-selected="false">
+                  <span>Pending meeting requests</span>
+                  <span id="admin-tab-pending-count" class="profile-tab-count">0</span>
+                </button>
               </div>
-              <div id="upcoming-list" class="mt-4 overflow-x-auto"></div>
-            </article>
-            <article id="admin-pending-requests-panel" class="panel mt-6 admin-only">
-              <div class="panel-heading">
-                <div>
-                  <p class="eyebrow">Approval queue</p>
-                  <h3 class="panel-title">Pending meeting requests</h3>
-                  <p class="mt-1 text-sm text-slate-700 dark:text-slate-400">Review employee requests, assign a room and
-                    approve the official meeting.</p>
-                </div><span id="pending-request-count" class="soft-badge">0 pending</span>
+            </div>
+
+            <div id="employee-dashboard-tabbar" class="employee-only panel !px-4 !py-3 mt-6 sm:!px-5 sm:!py-3.5">
+              <div id="employee-dashboard-tabs" class="dash-tabs-scroll flex items-center gap-2 overflow-x-auto py-0.5" role="tablist"
+                aria-label="Employee dashboard sections">
+                <button type="button" class="profile-tab active" data-emp-dash-tab="upcoming" role="tab"
+                  aria-selected="true">
+                  <span>Upcoming Meetings</span>
+                  <span id="emp-tab-upcoming-count" class="profile-tab-count">0</span>
+                </button>
+                <button type="button" class="profile-tab" data-emp-dash-tab="my_requests" role="tab"
+                  aria-selected="false">
+                  <span>My meeting requests</span>
+                  <span id="emp-tab-my-requests-count" class="profile-tab-count">0</span>
+                </button>
+                <button type="button" class="profile-tab" data-emp-dash-tab="pending" role="tab"
+                  aria-selected="false">
+                  <span>Pending Requests</span>
+                  <span id="emp-tab-pending-count" class="profile-tab-count">0</span>
+                </button>
               </div>
-              <div id="pending-requests-list" class="mt-5 space-y-4"></div>
-            </article>
-            <article id="employee-my-requests-panel" class="panel mt-6 employee-only">
-              <div class="panel-heading">
-                <div>
-                  <p class="eyebrow">Your workflow</p>
-                  <h3 class="panel-title">My meeting requests</h3>
-                </div><button class="text-sm font-bold text-indigo-600 hover:text-indigo-800 dark:text-indigo-300"
-                  data-page-jump="meetings">New request →</button>
-              </div>
-              <div id="my-requests-list" class="mt-5 space-y-3"></div>
-            </article>
+            </div>
+
+            <div id="dashboard-bottom-grid" class="mt-4 grid grid-cols-1 gap-6">
+              <article id="upcoming-panel" class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Next on the calendar</p>
+                    <h3 class="panel-title">Upcoming Meetings</h3>
+                  </div>
+                  <button class="text-sm font-bold text-indigo-600 hover:text-indigo-800 dark:text-indigo-300"
+                    data-page-jump="meetings">View calendar →</button>
+                </div>
+                <div id="upcoming-list" class="mt-4 space-y-2"></div>
+                <div id="upcoming-pagination"
+                  class="mt-4 hidden flex-col gap-3 border-t border-slate-100 pt-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+                  <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <span id="upcoming-page-summary">Showing 0–0 of 0 meetings</span>
+                    <label class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
+                      <span>Rows:</span>
+                      <select id="upcoming-page-size"
+                        class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-700 outline-none focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                        <option value="5" selected>5</option>
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                      </select>
+                    </label>
+                  </div>
+                  <nav id="upcoming-page-controls" class="flex flex-wrap items-center gap-1.5"
+                    aria-label="Upcoming meetings pagination"></nav>
+                </div>
+              </article>
+
+              <article id="employee-my-requests-panel" class="panel employee-only">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Request tracker</p>
+                    <h3 class="panel-title">My meeting requests</h3>
+                  </div>
+                  <button id="my-requests-new-btn" type="button"
+                    class="text-sm font-bold text-indigo-600 hover:text-indigo-800 dark:text-indigo-300">New request
+                    →</button>
+                </div>
+                <div id="my-requests-summary" class="mt-3 flex flex-wrap gap-1.5"></div>
+                <div id="my-requests-list" class="mt-4 space-y-3"></div>
+                <div id="my-requests-pagination"
+                  class="mt-4 hidden flex-col gap-3 border-t border-slate-100 pt-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+                  <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <span id="my-requests-page-summary">Showing 0–0 of 0 requests</span>
+                    <label class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
+                      <span>Rows:</span>
+                      <select id="my-requests-page-size"
+                        class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-700 outline-none focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                        <option value="5" selected>5</option>
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                      </select>
+                    </label>
+                  </div>
+                  <nav id="my-requests-page-controls" class="flex flex-wrap items-center gap-1.5"
+                    aria-label="My meeting requests pagination"></nav>
+                </div>
+              </article>
+
+              <article id="employee-pending-requests-panel" class="panel employee-only">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Awaiting approval</p>
+                    <h3 class="panel-title">Pending Requests</h3>
+                  </div>
+                  <span id="employee-pending-request-count" class="soft-badge">0 pending</span>
+                </div>
+                <div id="employee-pending-requests-list" class="mt-4 space-y-3"></div>
+                <div id="employee-pending-requests-pagination"
+                  class="mt-4 hidden flex-col gap-3 border-t border-slate-100 pt-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+                  <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <span id="employee-pending-requests-page-summary">Showing 0–0 of 0 requests</span>
+                    <label class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
+                      <span>Rows:</span>
+                      <select id="employee-pending-requests-page-size"
+                        class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-700 outline-none focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                        <option value="5" selected>5</option>
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                      </select>
+                    </label>
+                  </div>
+                  <nav id="employee-pending-requests-page-controls" class="flex flex-wrap items-center gap-1.5"
+                    aria-label="Employee pending requests pagination"></nav>
+                </div>
+              </article>
+
+              <article id="admin-pending-requests-panel" class="panel admin-only">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Approval queue</p>
+                    <h3 class="panel-title">Pending meeting requests</h3>
+                    <p class="mt-1 text-sm text-slate-700 dark:text-slate-400">Review employee requests, assign a room
+                      and
+                      approve the official meeting.</p>
+                  </div>
+                  <span id="pending-request-count" class="soft-badge">0 pending</span>
+                </div>
+                <div id="pending-requests-list" class="mt-5 space-y-4"></div>
+                <div id="pending-requests-pagination"
+                  class="mt-4 hidden flex-col gap-3 border-t border-slate-100 pt-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+                  <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <span id="pending-requests-page-summary">Showing 0–0 of 0 requests</span>
+                    <label class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
+                      <span>Rows:</span>
+                      <select id="pending-requests-page-size"
+                        class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-700 outline-none focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                        <option value="5" selected>5</option>
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                      </select>
+                    </label>
+                  </div>
+                  <nav id="pending-requests-page-controls" class="flex flex-wrap items-center gap-1.5"
+                    aria-label="Pending requests pagination"></nav>
+                </div>
+              </article>
+            </div>
           </section>
 
           <!-- Meetings -->
@@ -582,38 +711,24 @@
                 </div>
               </div>
               <div id="meetings-list" class="mt-5 space-y-4"></div>
+              <div id="meetings-list-pagination"
+                class="mt-4 hidden flex-col gap-3 border-t border-slate-100 pt-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span id="meetings-list-page-summary">Showing 0–0 of 0 meetings</span>
+                  <label class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
+                    <span>Rows:</span>
+                    <select id="meetings-list-page-size"
+                      class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-700 outline-none focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                      <option value="5" selected>5</option>
+                      <option value="10">10</option>
+                      <option value="25">25</option>
+                    </select>
+                  </label>
+                </div>
+                <nav id="meetings-list-page-controls" class="flex flex-wrap items-center gap-1.5"
+                  aria-label="Meetings list pagination"></nav>
+              </div>
             </div>
-            <dialog id="cal-picker-modal" class="cal-picker-modal" aria-label="Select date">
-              <div class="bg-slate-800 px-5 py-4 text-white dark:bg-slate-950">
-                <button id="cal-picker-year-btn" type="button"
-                  class="text-xs font-bold text-slate-300 transition hover:text-white">2026</button>
-                <p id="cal-picker-date-label" class="mt-1 font-['Space_Grotesk'] text-2xl font-bold tracking-tight">Sun,
-                  Dec 6</p>
-              </div>
-              <div class="p-4">
-                <div class="mb-3 flex items-center justify-between gap-2">
-                  <button id="cal-picker-prev" type="button" class="icon-button h-8 w-8 rounded-full"
-                    aria-label="Previous month">‹</button>
-                  <button id="cal-picker-month-btn" type="button"
-                    class="rounded-lg px-2.5 py-1 text-sm font-bold text-slate-800 transition hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-800">December
-                    2026</button>
-                  <button id="cal-picker-next" type="button" class="icon-button h-8 w-8 rounded-full"
-                    aria-label="Next month">›</button>
-                </div>
-                <div id="cal-picker-body"></div>
-                <div
-                  class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
-                  <button id="cal-picker-clear" type="button"
-                    class="rounded-lg px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Clear</button>
-                  <div class="flex items-center gap-1.5">
-                    <button id="cal-picker-cancel" type="button"
-                      class="rounded-lg px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Cancel</button>
-                    <button id="cal-picker-ok" type="button"
-                      class="rounded-lg px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-indigo-600 transition hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/50">OK</button>
-                  </div>
-                </div>
-              </div>
-            </dialog>
           </section>
 
           <!-- Employees -->
@@ -659,7 +774,7 @@
           <!-- Employee Profile -->
           <section id="page-employee-profile" class="page-section hidden">
             <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-              <button id="employee-profile-back" type="button" class="secondary-button"><span>←</span><span
+              <button id="employee-profile-back" type="button" class="secondary-button !w-auto"><span>←</span><span
                   id="employee-profile-back-label">Back to Employees</span></button>
               <span id="emp-prof-status-badge" class="status-pill status-attending">Active</span>
             </div>
@@ -678,19 +793,21 @@
                     </div>
                     <div
                       class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs font-semibold text-slate-600 dark:text-slate-400">
-                      <span id="emp-prof-email">email@company.com</span>
+                      <span id="emp-prof-email" class="break-all">email@company.com</span>
                       <span id="emp-prof-timezone">UTC</span>
                       <span id="emp-prof-last-login">Last login: —</span>
                     </div>
                   </div>
                 </div>
                 <div
-                  class="admin-only flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200/80 bg-slate-50/80 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/60">
-                  <label for="emp-prof-rating-input"
-                    class="text-xs font-extrabold text-slate-700 dark:text-slate-300">Performance rating</label>
-                  <input id="emp-prof-rating-input" class="rating-input bg-white dark:bg-slate-900" type="number"
-                    min="0" max="5" step="0.1" value="0.0" />
-                  <button id="emp-prof-save-rating" type="button" class="save-rating px-3 py-2">Save</button>
+                  class="flex flex-wrap items-center gap-3 rounded-2xl border border-indigo-200/80 bg-indigo-50/70 px-4 py-3 dark:border-indigo-900/60 dark:bg-indigo-950/40">
+                  <div>
+                    <span
+                      class="block text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Auto rating</span>
+                    <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">Attendance &amp; meetings</span>
+                  </div>
+                  <span id="emp-prof-rating-badge"
+                    class="rounded-xl bg-white px-3 py-1.5 font-['Space_Grotesk'] text-base font-extrabold text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300">0.0 ★</span>
                 </div>
               </div>
 
@@ -709,7 +826,8 @@
                   <p id="emp-prof-kpi-rating"
                     class="mt-2 font-['Space_Grotesk'] text-2xl font-bold text-indigo-700 dark:text-indigo-400">0.0 ★
                   </p>
-                  <p class="mt-1 text-xs font-semibold text-slate-600 dark:text-slate-400">Out of 5.0 scale</p>
+                  <p id="emp-prof-kpi-rating-sub"
+                    class="mt-1 text-xs font-semibold text-slate-600 dark:text-slate-400">Auto · Based on attendance &amp; meetings</p>
                 </div>
                 <div
                   class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
@@ -733,7 +851,39 @@
             <div class="panel">
               <div id="employee-profile-tabs" class="flex flex-wrap gap-2 pb-1" role="tablist"
                 aria-label="Employee profile sections"></div>
-              <div id="employee-profile-tab-content" class="mt-4 border-t border-slate-100 pt-5 dark:border-slate-800">
+              <div id="employee-profile-date-bar"
+                class="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3.5 dark:border-slate-800">
+                <button id="emp-cal-prev" type="button" class="icon-button h-8 w-8 rounded-lg"
+                  aria-label="Previous month" title="Previous month">‹</button>
+                <button id="emp-cal-picker-open" type="button"
+                  class="inline-flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-['Space_Grotesk'] text-sm font-bold text-slate-800 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-indigo-500 dark:hover:text-indigo-300 sm:min-w-[148px]"
+                  title="Open date picker">
+                  <span id="emp-cal-label">December 2026</span>
+                  <span class="text-[10px] text-slate-600 dark:text-slate-400" aria-hidden="true">▾</span>
+                </button>
+                <button id="emp-cal-next" type="button" class="icon-button h-8 w-8 rounded-lg" aria-label="Next month"
+                  title="Next month">›</button>
+                <button id="emp-cal-today" type="button" class="tiny-button ml-1">Today</button>
+                <button id="emp-cal-all" type="button" class="tiny-button hidden">All dates</button>
+              </div>
+              <div id="employee-profile-tab-content" class="mt-4 border-t border-slate-100 pt-4 dark:border-slate-800">
+              </div>
+              <div id="employee-profile-pagination"
+                class="mt-4 hidden flex-col gap-3 border-t border-slate-100 pt-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span id="employee-profile-page-summary">Showing 0–0 of 0 items</span>
+                  <label class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
+                    <span>Rows:</span>
+                    <select id="employee-profile-page-size"
+                      class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-700 outline-none focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                      <option value="5" selected>5</option>
+                      <option value="10">10</option>
+                      <option value="25">25</option>
+                    </select>
+                  </label>
+                </div>
+                <nav id="employee-profile-page-controls" class="flex flex-wrap items-center gap-1.5"
+                  aria-label="Employee profile list pagination"></nav>
               </div>
             </div>
           </section>
@@ -812,6 +962,36 @@
       </main>
     </div>
   </section>
+  <dialog id="cal-picker-modal" class="cal-picker-modal" aria-label="Select date">
+    <div class="bg-slate-800 px-5 py-4 text-white dark:bg-slate-950">
+      <button id="cal-picker-year-btn" type="button"
+        class="text-xs font-bold text-slate-300 transition hover:text-white">2026</button>
+      <p id="cal-picker-date-label" class="mt-1 font-['Space_Grotesk'] text-2xl font-bold tracking-tight">Sun,
+        Dec 6</p>
+    </div>
+    <div class="p-4">
+      <div class="mb-3 flex items-center justify-between gap-2">
+        <button id="cal-picker-prev" type="button" class="icon-button h-8 w-8 rounded-full"
+          aria-label="Previous month">‹</button>
+        <button id="cal-picker-month-btn" type="button"
+          class="rounded-lg px-2.5 py-1 text-sm font-bold text-slate-800 transition hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-800">December
+          2026</button>
+        <button id="cal-picker-next" type="button" class="icon-button h-8 w-8 rounded-full"
+          aria-label="Next month">›</button>
+      </div>
+      <div id="cal-picker-body"></div>
+      <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
+        <button id="cal-picker-clear" type="button"
+          class="rounded-lg px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Clear</button>
+        <div class="flex items-center gap-1.5">
+          <button id="cal-picker-cancel" type="button"
+            class="rounded-lg px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Cancel</button>
+          <button id="cal-picker-ok" type="button"
+            class="rounded-lg px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-indigo-600 transition hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/50">OK</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
   <dialog id="action-confirm-modal" class="confirm-modal" aria-labelledby="confirm-modal-title">
     <form id="confirm-modal-form" class="p-6">
       <div class="flex items-start justify-between gap-3">

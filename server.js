@@ -166,9 +166,81 @@ function dateIso(value) {
   return date ? date.toISOString() : null;
 }
 
-function safeUser(user) {
+function effectiveParticipantStatus(participant, organizerId) {
+  const pUserId = getParticipantUserId(participant);
+  const isOrganizer = pUserId && pUserId === organizerId;
+  let status = (participant && participant.status) || 'pending';
+  if (!isOrganizer && !(participant && participant.respondedAt) && status === 'attending') {
+    status = 'pending';
+  }
+  return status;
+}
+
+function calculateAutoPerformanceRating(userId, meetings = [], meetingRequests = []) {
+  const targetId = String(userId || '');
+  if (!targetId) return 0;
+
+  let assignedCount = 0;
+  let attendingCount = 0;
+  let pendingTasks = 0;
+  let completedTasks = 0;
+
+  meetings.forEach((meeting) => {
+    const plain = typeof meeting.toObject === 'function' ? meeting.toObject() : meeting;
+    const organizerId = idOf(plain.organizer);
+    const participants = plain.participants || [];
+    const participant = participants.find((item) => getParticipantUserId(item) === targetId);
+    const isInvolved = organizerId === targetId || Boolean(participant);
+    if (!isInvolved) return;
+
+    const pStatus = participant ? effectiveParticipantStatus(participant, organizerId) : null;
+    if (participant) {
+      assignedCount += 1;
+      if (pStatus === 'attending') attendingCount += 1;
+    }
+
+    if (plain.status === 'scheduled' && participant && (pStatus === 'pending' || pStatus === 'busy')) {
+      pendingTasks += 1;
+    }
+
+    const hasDescription = Boolean(String(plain.description || '').trim());
+    if (hasDescription) {
+      if (plain.status === 'completed') completedTasks += 1;
+      else pendingTasks += 1;
+    } else if (participant && pStatus === 'attending' && plain.status === 'completed') {
+      completedTasks += 1;
+    }
+  });
+
+  meetingRequests.forEach((request) => {
+    const plain = typeof request.toObject === 'function' ? request.toObject() : request;
+    if (idOf(plain.requester) !== targetId) return;
+    if (plain.status === 'pending') pendingTasks += 1;
+    else completedTasks += 1;
+  });
+
+  const attendanceRatio = assignedCount ? attendingCount / assignedCount : null;
+  const totalTasks = pendingTasks + completedTasks;
+  const taskRatio = totalTasks ? completedTasks / totalTasks : null;
+
+  let score = 0;
+  if (attendanceRatio !== null && taskRatio !== null) {
+    score = (attendanceRatio * 0.7 + taskRatio * 0.3) * 5;
+  } else if (attendanceRatio !== null) {
+    score = attendanceRatio * 5;
+  } else if (taskRatio !== null) {
+    score = taskRatio * 5;
+  }
+
+  return Math.round(Math.max(0, Math.min(5, score)) * 10) / 10;
+}
+
+function safeUser(user, computedRating = null) {
   if (!user) return null;
   const plain = typeof user.toObject === 'function' ? user.toObject() : user;
+  const ratingValue = computedRating !== null && computedRating !== undefined
+    ? Number(computedRating)
+    : Number(plain.performanceRating || 0);
   return {
     id: idOf(plain),
     name: plain.name,
@@ -176,7 +248,7 @@ function safeUser(user) {
     role: plain.role,
     timezone: plain.timezone || 'UTC',
     department: plain.department || 'General',
-    performanceRating: Number(plain.performanceRating || 0),
+    performanceRating: Number.isFinite(ratingValue) ? ratingValue : 0,
     active: plain.active !== false,
     lastLoginAt: dateIso(plain.lastLoginAt),
     createdAt: dateIso(plain.createdAt)
@@ -1030,14 +1102,23 @@ app.post('/api/auth/login', async (req, res, next) => {
     if (user.active === false) return res.status(403).json({ message: 'This account is inactive.' });
     const updated = await updateUserRaw(idOf(user), { lastLoginAt: new Date() });
     await logAudit(user, 'login_success', 'user', idOf(user));
-    res.json({ token: signToken(updated || user), user: safeUser(updated || user) });
+    const [meetings, meetingRequests] = await Promise.all([listMeetingRaw(), listMeetingRequestRaw()]);
+    const targetUser = updated || user;
+    const autoRating = calculateAutoPerformanceRating(idOf(targetUser), meetings, meetingRequests);
+    res.json({ token: signToken(targetUser), user: safeUser(targetUser, autoRating) });
   } catch (error) {
     next(error);
   }
 });
 
-app.get('/api/auth/me', auth, (req, res) => {
-  res.json({ user: safeUser(req.currentUser) });
+app.get('/api/auth/me', auth, async (req, res, next) => {
+  try {
+    const [meetings, meetingRequests] = await Promise.all([listMeetingRaw(), listMeetingRequestRaw()]);
+    const autoRating = calculateAutoPerformanceRating(idOf(req.currentUser), meetings, meetingRequests);
+    res.json({ user: safeUser(req.currentUser, autoRating) });
+  } catch (error) {
+    next(error);
+  }
 });
 
 // Notifications API
@@ -1074,11 +1155,19 @@ app.patch('/api/notifications/:id/read', auth, async (req, res, next) => {
 
 app.get('/api/users', auth, async (req, res, next) => {
   try {
-    const users = await listUsersRaw();
+    const [users, meetings, meetingRequests] = await Promise.all([
+      listUsersRaw(),
+      listMeetingRaw(),
+      listMeetingRequestRaw()
+    ]);
     const visibleUsers = req.currentUser.role === 'admin'
       ? users
       : users.filter((user) => user.active !== false);
-    res.json({ users: visibleUsers.map(safeUser) });
+    res.json({
+      users: visibleUsers.map((user) =>
+        safeUser(user, calculateAutoPerformanceRating(idOf(user), meetings, meetingRequests))
+      )
+    });
   } catch (error) {
     next(error);
   }
@@ -1458,13 +1547,11 @@ app.patch('/api/meetings/:id/participants/:userId/status', auth, async (req, res
     const meeting = await findMeetingRaw(req.params.id);
     if (!meeting) return res.status(404).json({ message: 'Meeting not found.' });
     const targetUserId = String(req.params.userId);
-    if (req.currentUser.role !== 'admin' && targetUserId !== idOf(req.currentUser)) {
-      return res.status(403).json({ message: 'You can only update your own attendance.' });
+    if (targetUserId !== idOf(req.currentUser)) {
+      return res.status(403).json({ message: 'You can only update your own attendance response.' });
     }
     const requestedStatus = String(req.body.status || '').toLowerCase();
-    const allowed = req.currentUser.role === 'admin'
-      ? ['pending', 'attending', 'absent', 'busy']
-      : ['attending', 'absent'];
+    const allowed = ['attending', 'absent'];
     if (!allowed.includes(requestedStatus)) return res.status(400).json({ message: `Status must be one of: ${allowed.join(', ')}.` });
     const participant = (meeting.participants || []).find((item) => getParticipantUserId(item) === targetUserId);
     if (!participant) return res.status(404).json({ message: 'This employee is not part of the meeting.' });
@@ -1547,8 +1634,11 @@ app.post('/api/automation/run', auth, requireRole('admin'), async (req, res, nex
 // Analytics, Excel export and JSON backup
 app.get('/api/analytics', auth, async (req, res, next) => {
   try {
-    const meetings = await listMeetingRaw();
-    const users = await listUsersRaw();
+    const [meetings, users, meetingRequests] = await Promise.all([
+      listMeetingRaw(),
+      listUsersRaw(),
+      listMeetingRequestRaw()
+    ]);
     const employees = users.filter((user) => user.role === 'employee');
     const currentId = idOf(req.currentUser);
     const visibleMeetings = req.currentUser.role === 'admin'
@@ -1557,13 +1647,20 @@ app.get('/api/analytics', auth, async (req, res, next) => {
     const statusCounts = { scheduled: 0, completed: 0, cancelled: 0 };
     visibleMeetings.forEach((meeting) => { statusCounts[meeting.status] = (statusCounts[meeting.status] || 0) + 1; });
     const attendance = employees.map((employee) => {
-      const assigned = meetings.filter((meeting) => (meeting.participants || []).some((participant) => getParticipantUserId(participant) === idOf(employee)));
-      const attending = assigned.filter((meeting) => (meeting.participants || []).some((participant) => getParticipantUserId(participant) === idOf(employee) && participant.status === 'attending')).length;
-      const absent = assigned.filter((meeting) => (meeting.participants || []).some((participant) => getParticipantUserId(participant) === idOf(employee) && participant.status === 'absent')).length;
+      const empId = idOf(employee);
+      const assigned = meetings.filter((meeting) => (meeting.participants || []).some((participant) => getParticipantUserId(participant) === empId));
+      const attending = assigned.filter((meeting) => (meeting.participants || []).some((participant) => {
+        if (getParticipantUserId(participant) !== empId) return false;
+        return effectiveParticipantStatus(participant, idOf(meeting.organizer)) === 'attending';
+      })).length;
+      const absent = assigned.filter((meeting) => (meeting.participants || []).some((participant) => {
+        if (getParticipantUserId(participant) !== empId) return false;
+        return effectiveParticipantStatus(participant, idOf(meeting.organizer)) === 'absent';
+      })).length;
       return {
-        userId: idOf(employee),
+        userId: empId,
         name: employee.name,
-        rating: Number(employee.performanceRating || 0),
+        rating: calculateAutoPerformanceRating(empId, meetings, meetingRequests),
         assigned: assigned.length,
         attending,
         absent,
