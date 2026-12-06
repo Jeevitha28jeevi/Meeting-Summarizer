@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
   <meta name="description" content="Corporate Meeting Summarizer - meetings, attendance and performance analytics" />
   <title>Meetly | Corporate Meeting Summarizer</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -26,18 +28,24 @@
   </script>
   <link rel="stylesheet" href="/styles.css" />
 </head>
-<body class="min-h-screen bg-cloud text-slate-800 antialiased selection:bg-indigo-200 selection:text-indigo-900 dark:bg-slate-950 dark:text-slate-100">
-  <div id="toast-container" class="fixed right-4 top-4 z-[100] flex w-[min(380px,calc(100vw-2rem))] flex-col gap-3"></div>
+
+<body
+  class="min-h-screen bg-cloud text-slate-800 antialiased selection:bg-indigo-200 selection:text-indigo-900 dark:bg-slate-950 dark:text-slate-100">
+  <div id="toast-container" class="fixed right-4 top-4 z-[100] flex w-[min(380px,calc(100vw-2rem))] flex-col gap-3">
+  </div>
 
   <!-- Login and registration -->
   <section id="auth-screen" class="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-8">
     <div class="auth-blob auth-blob-one"></div>
     <div class="auth-blob auth-blob-two"></div>
-    <div class="relative z-10 grid w-full max-w-6xl overflow-hidden rounded-[2rem] bg-white shadow-soft dark:bg-slate-900 lg:grid-cols-[1.05fr_.95fr]">
-      <div class="hidden bg-gradient-to-br from-indigo-700 via-indigo-600 to-cyan-500 p-10 text-white lg:flex lg:flex-col lg:justify-between">
+    <div
+      class="relative z-10 grid w-full max-w-6xl overflow-hidden rounded-[2rem] bg-white shadow-soft dark:bg-slate-900 lg:grid-cols-[1.05fr_.95fr]">
+      <div
+        class="hidden bg-gradient-to-br from-indigo-700 via-indigo-600 to-cyan-500 p-10 text-white lg:flex lg:flex-col lg:justify-between">
         <div>
           <div class="mb-16 flex items-center gap-3">
-            <div class="grid h-11 w-11 place-items-center rounded-2xl bg-white/15 text-xl font-black backdrop-blur">M</div>
+            <div class="grid h-11 w-11 place-items-center rounded-2xl bg-white/15 text-xl font-black backdrop-blur">M
+            </div>
             <div>
               <p class="text-lg font-extrabold tracking-tight">Meetly</p>
               <p class="text-xs text-indigo-100">Corporate meeting intelligence</p>
@@ -45,54 +53,85 @@
           </div>
           <p class="mb-4 text-sm font-semibold uppercase tracking-[.24em] text-cyan-100">Plan. Attend. Improve.</p>
           <h1 class="max-w-md text-5xl font-black leading-[1.05]">Make every meeting count.</h1>
-          <p class="mt-6 max-w-md text-base leading-7 text-indigo-100">Schedule across time zones, resolve conflicts before they happen, track attendance, and turn participation into useful performance signals.</p>
+          <p class="mt-6 max-w-md text-base leading-7 text-indigo-100">Schedule across time zones, resolve conflicts
+            before they happen, track attendance, and turn participation into useful performance signals.</p>
         </div>
         <div class="grid grid-cols-3 gap-3 text-sm">
-          <div class="rounded-2xl bg-white/10 p-4 backdrop-blur"><p class="text-2xl font-black">UTC</p><p class="mt-1 text-indigo-100">one source of time</p></div>
-          <div class="rounded-2xl bg-white/10 p-4 backdrop-blur"><p class="text-2xl font-black">360°</p><p class="mt-1 text-indigo-100">audit visibility</p></div>
-          <div class="rounded-2xl bg-white/10 p-4 backdrop-blur"><p class="text-2xl font-black">5★</p><p class="mt-1 text-indigo-100">rating framework</p></div>
+          <div class="rounded-2xl bg-white/10 p-4 backdrop-blur">
+            <p class="text-2xl font-black">UTC</p>
+            <p class="mt-1 text-indigo-100">one source of time</p>
+          </div>
+          <div class="rounded-2xl bg-white/10 p-4 backdrop-blur">
+            <p class="text-2xl font-black">360°</p>
+            <p class="mt-1 text-indigo-100">audit visibility</p>
+          </div>
+          <div class="rounded-2xl bg-white/10 p-4 backdrop-blur">
+            <p class="text-2xl font-black">5★</p>
+            <p class="mt-1 text-indigo-100">rating framework</p>
+          </div>
         </div>
       </div>
-      <div class="p-6 sm:p-10 lg:p-14">
+      <div class="p-5 sm:p-10 lg:p-14">
         <div class="mb-8 flex items-center justify-between lg:hidden">
           <div class="flex items-center gap-3">
             <div class="grid h-10 w-10 place-items-center rounded-2xl bg-indigo-600 font-black text-white">M</div>
-            <div><p class="font-extrabold">Meetly</p><p class="text-xs text-slate-500">Meeting intelligence</p></div>
+            <div>
+              <p class="font-extrabold">Meetly</p>
+              <p class="text-xs text-slate-600 dark:text-slate-400">Meeting intelligence</p>
+            </div>
           </div>
-          <button id="auth-theme-toggle" class="icon-button" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
+          <button id="auth-theme-toggle" class="icon-button" title="Toggle dark mode"
+            aria-label="Toggle dark mode">◐</button>
         </div>
         <div class="mx-auto max-w-md">
           <div class="mb-8 flex rounded-2xl bg-slate-100 p-1 dark:bg-slate-800">
-            <button data-auth-tab="login" class="auth-tab active flex-1 rounded-xl px-4 py-2.5 text-sm font-bold">Sign in</button>
-            <button data-auth-tab="register" class="auth-tab flex-1 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-500 dark:text-slate-400">Create account</button>
+            <button data-auth-tab="login" class="auth-tab active flex-1 rounded-xl px-2.5 py-2.5 text-xs font-bold sm:px-4 sm:text-sm">Sign
+              in</button>
+            <button data-auth-tab="register"
+              class="auth-tab flex-1 rounded-xl px-2.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-400 sm:px-4 sm:text-sm">Create
+              account</button>
           </div>
 
           <div id="login-panel">
             <p class="eyebrow">Welcome back</p>
             <h2 class="mt-2 text-3xl font-black tracking-tight">Sign in to your workspace</h2>
-            <p class="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">Use an admin account to schedule and manage everything, or an employee account to respond to meetings.</p>
+            <p class="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-400">Use an admin account to schedule and
+              manage everything, or an employee account to respond to meetings.</p>
             <form id="login-form" class="mt-8 space-y-4">
-              <label class="field-label">Email<input id="login-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required class="input" /></label>
-              <label class="field-label">Password<div class="relative"><input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required class="input pr-12" /><button type="button" class="password-eye" data-target="login-password" aria-label="Show password">◉</button></div></label>
+              <label class="field-label">Email<input id="login-email" name="email" type="email" autocomplete="email"
+                  placeholder="you@company.com" required class="input" /></label>
+              <label class="field-label">Password<div class="relative"><input id="login-password" name="password"
+                    type="password" autocomplete="current-password" placeholder="Enter your password" required
+                    class="input pr-12" /><button type="button" class="password-eye" data-target="login-password"
+                    aria-label="Show password">◉</button></div></label>
               <button class="primary-button w-full" type="submit"><span>Sign in</span><span>→</span></button>
               <p id="login-message" class="form-message"></p>
             </form>
-            <div class="mt-7 rounded-2xl border border-indigo-100 bg-indigo-50 p-4 text-xs leading-5 text-indigo-800 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-200">
+            <div
+              class="mt-7 rounded-2xl border border-indigo-100 bg-indigo-50 p-4 text-xs leading-5 text-indigo-800 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-200">
               <p class="font-extrabold mb-2">Demo accounts (Click to quick-fill)</p>
               <div class="space-y-2">
-                <button type="button" class="demo-credential-fill w-full text-left rounded-xl p-2 bg-white/70 hover:bg-white dark:bg-slate-800/70 dark:hover:bg-slate-800 border border-indigo-100 dark:border-indigo-900/50 transition flex items-center justify-between group" data-email="admin@example.com" data-password="Admin@123">
+                <button type="button"
+                  class="demo-credential-fill w-full text-left rounded-xl p-2.5 bg-white/70 hover:bg-white dark:bg-slate-800/70 dark:hover:bg-slate-800 border border-indigo-100 dark:border-indigo-900/50 transition flex flex-wrap items-center justify-between gap-2 group"
+                  data-email="admin@example.com" data-password="Admin@123">
                   <div>
                     <p class="font-bold text-slate-800 dark:text-slate-100">👑 Admin Account</p>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">admin@example.com · Admin@123</p>
+                    <p class="text-[11px] text-slate-700 dark:text-slate-400">admin@example.com · Admin@123</p>
                   </div>
-                  <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-indigo-600 text-white group-hover:bg-indigo-700 transition">Fill Admin</span>
+                  <span
+                    class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-indigo-600 text-white group-hover:bg-indigo-700 transition">Fill
+                    Admin</span>
                 </button>
-                <button type="button" class="demo-credential-fill w-full text-left rounded-xl p-2 bg-white/70 hover:bg-white dark:bg-slate-800/70 dark:hover:bg-slate-800 border border-indigo-100 dark:border-indigo-900/50 transition flex items-center justify-between group" data-email="employee@example.com" data-password="Employee@123">
+                <button type="button"
+                  class="demo-credential-fill w-full text-left rounded-xl p-2.5 bg-white/70 hover:bg-white dark:bg-slate-800/70 dark:hover:bg-slate-800 border border-indigo-100 dark:border-indigo-900/50 transition flex flex-wrap items-center justify-between gap-2 group"
+                  data-email="employee@example.com" data-password="Employee@123">
                   <div>
                     <p class="font-bold text-slate-800 dark:text-slate-100">👤 Employee Account</p>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">employee@example.com · Employee@123</p>
+                    <p class="text-[11px] text-slate-700 dark:text-slate-400">employee@example.com · Employee@123</p>
                   </div>
-                  <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-indigo-600 text-white group-hover:bg-indigo-700 transition">Fill Employee</span>
+                  <span
+                    class="text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-indigo-600 text-white group-hover:bg-indigo-700 transition">Fill
+                    Employee</span>
                 </button>
               </div>
             </div>
@@ -101,15 +140,23 @@
           <div id="register-panel" class="hidden">
             <p class="eyebrow">Join the workspace</p>
             <h2 class="mt-2 text-3xl font-black tracking-tight">Create an employee account</h2>
-            <p class="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">New public registrations are employees. An administrator can create or promote users from the API.</p>
+            <p class="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-400">New public registrations are employees.
+              An administrator can create or promote users from the API.</p>
             <form id="register-form" class="mt-8 space-y-4">
-              <label class="field-label">Full name<input name="name" type="text" placeholder="Your full name" required class="input" /></label>
-              <label class="field-label">Work email<input name="email" type="email" placeholder="you@company.com" required class="input" /></label>
+              <label class="field-label">Full name<input name="name" type="text" placeholder="Your full name" required
+                  class="input" /></label>
+              <label class="field-label">Work email<input name="email" type="email" placeholder="you@company.com"
+                  required class="input" /></label>
               <div class="grid gap-4 sm:grid-cols-2">
-                <label class="field-label">Department<input name="department" type="text" placeholder="Engineering" class="input" /></label>
-                <label class="field-label">Timezone<select name="timezone" class="input timezone-select"></select></label>
+                <label class="field-label">Department<input name="department" type="text" placeholder="Engineering"
+                    class="input" /></label>
+                <label class="field-label">Timezone<select name="timezone"
+                    class="input timezone-select"></select></label>
               </div>
-              <label class="field-label">Password<div class="relative"><input id="register-password" name="password" type="password" minlength="6" placeholder="At least 6 characters" required class="input pr-12" /><button type="button" class="password-eye" data-target="register-password" aria-label="Show password">◉</button></div></label>
+              <label class="field-label">Password<div class="relative"><input id="register-password" name="password"
+                    type="password" minlength="6" placeholder="At least 6 characters" required
+                    class="input pr-12" /><button type="button" class="password-eye" data-target="register-password"
+                    aria-label="Show password">◉</button></div></label>
               <button class="primary-button w-full" type="submit"><span>Create account</span><span>→</span></button>
               <p id="register-message" class="form-message"></p>
             </form>
@@ -126,17 +173,26 @@
       <aside id="sidebar" class="sidebar">
         <div class="flex items-center justify-between px-3">
           <div class="flex items-center gap-3">
-            <div class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-indigo-600 text-lg font-black text-white shadow-lg shadow-indigo-600/20">M</div>
-            <div class="sidebar-brand"><p class="font-extrabold tracking-tight">Meetly</p><p class="text-[11px] text-slate-400">meeting intelligence</p></div>
+            <div
+              class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-indigo-600 text-lg font-black text-white shadow-lg shadow-indigo-600/20">
+              M</div>
+            <div class="sidebar-brand">
+              <p class="font-extrabold tracking-tight">Meetly</p>
+              <p class="text-[11px] text-slate-600 dark:text-slate-400">meeting intelligence</p>
+            </div>
           </div>
           <button id="sidebar-close" class="icon-button lg:hidden text-lg" aria-label="Close navigation">✕</button>
         </div>
         <div class="my-8 h-px bg-slate-200 dark:bg-slate-800"></div>
         <nav class="space-y-1" aria-label="Main navigation">
-          <button class="nav-item active" data-page="dashboard"><span class="nav-icon">⌂</span><span>Overview</span></button>
-          <button class="nav-item" data-page="meetings"><span class="nav-icon">◫</span><span>Meetings</span><span id="nav-meeting-count" class="nav-count"></span></button>
-          <button class="nav-item admin-only" data-page="employees"><span class="nav-icon">◎</span><span>Employees</span></button>
-          <button class="nav-item admin-only" data-page="audit"><span class="nav-icon">◌</span><span>Audit log</span></button>
+          <button class="nav-item active" data-page="dashboard"><span
+              class="nav-icon">⌂</span><span>Overview</span></button>
+          <button class="nav-item" data-page="meetings"><span class="nav-icon">◫</span><span>Meetings</span><span
+              id="nav-meeting-count" class="nav-count"></span></button>
+          <button class="nav-item admin-only" data-page="employees"><span
+              class="nav-icon">◎</span><span>Employees</span></button>
+          <button class="nav-item admin-only" data-page="audit"><span class="nav-icon">◌</span><span>Audit
+              log</span></button>
         </nav>
         <div id="mongodb-status" class="db-status offline" aria-live="polite">
           <span class="db-status-dot"></span>
@@ -144,11 +200,16 @@
         </div>
         <div class="mt-auto pt-8">
           <div class="rounded-2xl bg-slate-100 p-4 dark:bg-slate-800/80">
-            <p class="text-[10px] font-black uppercase tracking-[.2em] text-slate-400">Stored standard</p>
-            <div class="mt-3 flex items-center justify-between"><span class="text-sm font-bold">UTC</span><span class="status-dot bg-emerald-500"></span></div>
-            <p class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">All meeting times are saved in Coordinated Universal Time.</p>
+            <p class="text-[10px] font-black uppercase tracking-[.2em] text-slate-600 dark:text-slate-400">Stored
+              standard</p>
+            <div class="mt-3 flex items-center justify-between"><span class="text-sm font-bold">UTC</span><span
+                class="status-dot bg-emerald-500"></span></div>
+            <p class="mt-1 text-xs leading-5 text-slate-700 dark:text-slate-400">All meeting times are saved in
+              Coordinated Universal Time.</p>
           </div>
-          <button id="logout-button" class="mt-4 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/30"><span>↪</span><span>Sign out</span></button>
+          <button id="logout-button"
+            class="mt-4 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-slate-700 transition hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/30"><span>↪</span><span>Sign
+              out</span></button>
         </div>
       </aside>
 
@@ -156,66 +217,525 @@
         <header class="topbar">
           <div class="flex min-w-0 items-center gap-2 sm:gap-3">
             <button id="sidebar-toggle" class="icon-button shrink-0 lg:hidden" aria-label="Open navigation">☰</button>
-            <div class="min-w-0 flex-1"><p id="page-kicker" class="eyebrow truncate">Workspace overview</p><h1 id="page-title" class="truncate text-base font-black tracking-tight sm:text-2xl">Good morning</h1></div>
+            <div class="min-w-0 flex-1">
+              <p id="page-kicker" class="eyebrow truncate">Workspace overview</p>
+              <h1 id="page-title" class="truncate text-base font-black tracking-tight sm:text-2xl">Good morning</h1>
+            </div>
           </div>
           <div class="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            <label class="search-box hidden md:flex"><span>⌕</span><input id="global-search" type="search" placeholder="Search meetings..." /></label>
             <div class="relative">
-              <button id="notification-button" class="icon-button relative" title="Notifications" aria-label="Notifications">
+              <button id="notification-button" class="icon-button relative" title="Notifications"
+                aria-label="Notifications">
                 <span class="text-base">🔔</span>
-                <span id="notification-badge" class="absolute -right-1 -top-1 hidden h-4 min-w-[16px] rounded-full bg-rose-500 px-1 text-center text-[10px] font-black leading-4 text-white shadow-sm ring-2 ring-white dark:ring-slate-900">0</span>
+                <span id="notification-badge"
+                  class="absolute -right-1 -top-1 hidden h-4 min-w-[16px] rounded-full bg-rose-500 px-1 text-center text-[10px] font-black leading-4 text-white shadow-sm ring-2 ring-white dark:ring-slate-900">0</span>
               </button>
-              <div id="notification-popover" class="hidden absolute right-0 top-12 z-50 w-[min(360px,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-800 dark:bg-slate-900 backdrop-blur-lg">
-                <div class="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-slate-800">
+              <div id="notification-popover"
+                class="hidden absolute right-0 top-12 z-50 w-[min(360px,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-800 dark:bg-slate-900 backdrop-blur-lg">
+                <div
+                  class="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-slate-800">
                   <div class="flex items-center gap-2">
                     <h3 class="text-sm font-extrabold">Notifications</h3>
-                    <span id="notification-unread-count" class="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-black text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">0 new</span>
+                    <span id="notification-unread-count"
+                      class="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-black text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">0
+                      new</span>
                   </div>
-                  <button id="mark-all-read-btn" class="text-[11px] font-extrabold text-indigo-600 hover:underline dark:text-indigo-400">Mark all read</button>
+                  <button id="mark-all-read-btn"
+                    class="text-[11px] font-extrabold text-indigo-600 hover:underline dark:text-indigo-400">Mark all
+                    read</button>
                 </div>
                 <div id="notification-list" class="max-h-[340px] space-y-2 overflow-y-auto pr-1">
-                  <div class="empty-state py-6 text-xs text-slate-400">No notifications yet.</div>
+                  <div class="empty-state py-6 text-xs text-slate-600 dark:text-slate-400">No notifications yet.</div>
                 </div>
               </div>
             </div>
-            <button id="theme-toggle" class="icon-button" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
-            <div id="user-profile-btn" class="user-mini cursor-pointer" title="Open navigation & sign out"><div id="user-avatar" class="avatar">A</div><div class="hidden text-left sm:block"><p id="current-user-name" class="text-sm font-extrabold leading-tight">User</p><p id="current-user-role" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Employee</p></div></div>
+            <button id="theme-toggle" class="icon-button" title="Toggle dark mode"
+              aria-label="Toggle dark mode">◐</button>
+            <button id="user-profile-btn" type="button" popovertarget="profile-popover"
+              class="user-mini cursor-pointer rounded-xl p-1 text-left transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:hover:bg-slate-800/70"
+              title="View profile" aria-label="View profile">
+              <div id="user-avatar" class="avatar">A</div>
+              <div class="hidden text-left sm:block">
+                <p id="current-user-name" class="text-sm font-extrabold leading-tight">User</p>
+                <p id="current-user-role"
+                  class="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">Employee
+                </p>
+              </div>
+            </button>
+            <div id="profile-popover" popover="auto" class="profile-popover" aria-label="User profile details">
+              <div class="flex items-center gap-3.5 border-b border-slate-100 pb-3.5 dark:border-slate-800">
+                <div id="profile-avatar" class="avatar shrink-0 text-sm">A</div>
+                <div class="min-w-0 flex-1">
+                  <p class="eyebrow">Profile</p>
+                  <p id="profile-name"
+                    class="mt-0.5 truncate text-base font-extrabold leading-tight text-slate-800 dark:text-slate-100">
+                    User</p>
+                </div>
+              </div>
+              <dl
+                class="mt-3.5 divide-y divide-slate-200/70 rounded-xl bg-slate-50 px-3.5 py-1 text-xs dark:divide-slate-700/60 dark:bg-slate-800/60">
+                <div class="flex items-baseline justify-between gap-4 py-2.5">
+                  <dt class="shrink-0 font-bold text-slate-600 dark:text-slate-400">Job Role</dt>
+                  <dd id="profile-role" class="min-w-0 text-right font-bold text-slate-800 dark:text-slate-100">Employee
+                  </dd>
+                </div>
+                <div class="flex items-baseline justify-between gap-4 py-2.5">
+                  <dt class="shrink-0 font-bold text-slate-600 dark:text-slate-400">Department</dt>
+                  <dd id="profile-department" class="min-w-0 text-right font-bold text-slate-800 dark:text-slate-100">
+                    General</dd>
+                </div>
+                <div class="flex items-baseline justify-between gap-4 py-2.5">
+                  <dt class="shrink-0 font-bold text-slate-600 dark:text-slate-400">Email Address</dt>
+                  <dd id="profile-email"
+                    class="min-w-0 break-all text-right font-semibold text-slate-800 dark:text-slate-200">—</dd>
+                </div>
+              </dl>
+              <div class="mt-3.5 space-y-2 pt-0.5">
+                <button id="profile-view-full-btn" type="button"
+                  class="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-50 px-3 py-2.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60">
+                  <span>◎</span><span>View full profile</span>
+                </button>
+                <button id="profile-logout-button" type="button"
+                  class="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:text-slate-300 dark:hover:border-rose-900/60 dark:hover:bg-rose-950/30 dark:hover:text-rose-400">
+                  <span>↪</span><span>Sign out</span>
+                </button>
+              </div>
+            </div>
           </div>
         </header>
 
         <div class="page-wrap">
           <!-- Dashboard -->
           <section id="page-dashboard" class="page-section">
-            <div class="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p class="eyebrow">A clear pulse on your calendar</p><h2 class="mt-2 text-xl font-black">Your meeting command center</h2></div><div id="dashboard-clock" class="rounded-2xl bg-white px-4 py-3 text-right text-xs font-semibold text-slate-500 shadow-sm dark:bg-slate-900 dark:text-slate-400"><span class="block text-[10px] font-black uppercase tracking-widest text-slate-400">Local time</span><span class="mt-1 block font-mono text-sm text-slate-800 dark:text-slate-200">--</span></div></div>
+            <div class="mb-7 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+              <div>
+                <p class="eyebrow">A clear pulse on your calendar</p>
+                <h2 class="mt-2 text-2xl font-black tracking-tight">Your meeting command center</h2>
+                <p class="mt-1 text-sm text-slate-700 dark:text-slate-400">Monitor scheduled meetings, attendance
+                  health, and team participation in real time.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <div id="dashboard-clock"
+                  class="w-full rounded-2xl border border-slate-200/80 bg-white px-4 py-2.5 text-left text-xs font-semibold text-slate-700 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 sm:w-auto sm:text-right">
+                  <span
+                    class="block text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-400">Local
+                    time</span>
+                  <span class="mt-0.5 block font-mono text-sm font-bold text-slate-800 dark:text-slate-200">--</span>
+                </div>
+                <button id="dashboard-quick-schedule" type="button"
+                  class="primary-button admin-only"><span>+</span><span>Schedule meeting</span></button>
+                <button id="dashboard-quick-request" type="button" class="primary-button employee-only"><span>+</span><span>Request meeting</span></button>
+              </div>
+            </div>
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <article class="metric-card metric-indigo"><div class="metric-symbol">◫</div><p>Total meetings</p><strong id="metric-total">0</strong><span id="metric-total-sub">Across workspace</span></article>
-              <article class="metric-card metric-mint"><div class="metric-symbol">✓</div><p>Attending</p><strong id="metric-attending">0</strong><span id="metric-attending-sub">Confirmed responses</span></article>
-              <article class="metric-card metric-amber"><div class="metric-symbol">◷</div><p>Scheduled</p><strong id="metric-scheduled">0</strong><span id="metric-scheduled-sub">Upcoming meetings</span></article>
-              <article class="metric-card metric-rose"><div class="metric-symbol">★</div><p>Avg. performance</p><strong id="metric-rating">0.0</strong><span id="metric-rating-sub">Out of 5.0</span></article>
+              <article class="metric-card metric-indigo">
+                <div class="metric-symbol">◫</div>
+                <p>Total meetings</p><strong id="metric-total">0</strong><span id="metric-total-sub">Across
+                  workspace</span>
+              </article>
+              <article class="metric-card metric-mint">
+                <div class="metric-symbol">✓</div>
+                <p>Attending</p><strong id="metric-attending">0</strong><span id="metric-attending-sub">Confirmed
+                  responses</span>
+              </article>
+              <article class="metric-card metric-amber">
+                <div class="metric-symbol">◷</div>
+                <p>Scheduled</p><strong id="metric-scheduled">0</strong><span id="metric-scheduled-sub">Upcoming
+                  meetings</span>
+              </article>
+              <article class="metric-card metric-rose">
+                <div class="metric-symbol">★</div>
+                <p>Avg. performance</p><strong id="metric-rating">0.0</strong><span id="metric-rating-sub">Out of
+                  5.0</span>
+              </article>
             </div>
 
-            <div class="mt-6 grid gap-6 xl:grid-cols-[1.2fr_.8fr]">
-              <article class="panel min-h-[310px]"><div class="panel-heading"><div><p class="eyebrow">Schedule health</p><h3 class="panel-title">Meeting status</h3></div><span class="soft-badge">Live</span></div><div class="chart-box"><canvas id="status-chart" aria-label="Meeting status chart"></canvas><div id="status-chart-fallback" class="hidden"></div></div></article>
-              <article class="panel"><div class="panel-heading"><div><p class="eyebrow">People signal</p><h3 class="panel-title">Attendance rate</h3></div><span class="text-xs font-bold text-slate-400">By employee</span></div><div id="attendance-bars" class="mt-5 space-y-4"></div></article>
+            <div class="mt-6 grid gap-6 xl:grid-cols-[1.15fr_.85fr]">
+              <article class="panel flex min-h-[320px] flex-col justify-between">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Schedule health</p>
+                    <h3 class="panel-title">Meeting status breakdown</h3>
+                  </div>
+                  <span class="soft-badge">Live</span>
+                </div>
+                <div class="chart-box"><canvas id="status-chart" aria-label="Meeting status chart"></canvas>
+                  <div id="status-chart-fallback" class="hidden"></div>
+                </div>
+                <div id="status-chart-summary"
+                  class="mt-4 grid grid-cols-1 gap-2.5 border-t border-slate-100 pt-4 dark:border-slate-800 min-[380px]:grid-cols-3"></div>
+              </article>
+              <article class="panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">People signal</p>
+                    <h3 class="panel-title">Attendance rate</h3>
+                  </div>
+                  <span class="text-xs font-bold text-slate-600 dark:text-slate-400">By employee</span>
+                </div>
+                <div id="attendance-bars" class="mt-5 space-y-3.5"></div>
+              </article>
             </div>
 
-            <article class="panel mt-6"><div class="panel-heading"><div><p class="eyebrow">Next on the calendar</p><h3 class="panel-title">Upcoming meetings</h3></div><button class="text-sm font-bold text-indigo-600 hover:text-indigo-800 dark:text-indigo-300" data-page-jump="meetings">View all →</button></div><div id="upcoming-list" class="mt-4 overflow-x-auto"></div></article>
-            <article id="admin-pending-requests-panel" class="panel mt-6 admin-only"><div class="panel-heading"><div><p class="eyebrow">Approval queue</p><h3 class="panel-title">Pending meeting requests</h3><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Review employee requests, assign a room and approve the official meeting.</p></div><span id="pending-request-count" class="soft-badge">0 pending</span></div><div id="pending-requests-list" class="mt-5 space-y-4"></div></article>
-            <article id="employee-my-requests-panel" class="panel mt-6 employee-only"><div class="panel-heading"><div><p class="eyebrow">Your workflow</p><h3 class="panel-title">My meeting requests</h3></div><button class="text-sm font-bold text-indigo-600 hover:text-indigo-800 dark:text-indigo-300" data-page-jump="meetings">New request →</button></div><div id="my-requests-list" class="mt-5 space-y-3"></div></article>
+            <article class="panel mt-6">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Next on the calendar</p>
+                  <h3 class="panel-title">Upcoming meetings</h3>
+                </div><button class="text-sm font-bold text-indigo-600 hover:text-indigo-800 dark:text-indigo-300"
+                  data-page-jump="meetings">View calendar →</button>
+              </div>
+              <div id="upcoming-list" class="mt-4 overflow-x-auto"></div>
+            </article>
+            <article id="admin-pending-requests-panel" class="panel mt-6 admin-only">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Approval queue</p>
+                  <h3 class="panel-title">Pending meeting requests</h3>
+                  <p class="mt-1 text-sm text-slate-700 dark:text-slate-400">Review employee requests, assign a room and
+                    approve the official meeting.</p>
+                </div><span id="pending-request-count" class="soft-badge">0 pending</span>
+              </div>
+              <div id="pending-requests-list" class="mt-5 space-y-4"></div>
+            </article>
+            <article id="employee-my-requests-panel" class="panel mt-6 employee-only">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Your workflow</p>
+                  <h3 class="panel-title">My meeting requests</h3>
+                </div><button class="text-sm font-bold text-indigo-600 hover:text-indigo-800 dark:text-indigo-300"
+                  data-page-jump="meetings">New request →</button>
+              </div>
+              <div id="my-requests-list" class="mt-5 space-y-3"></div>
+            </article>
           </section>
 
           <!-- Meetings -->
           <section id="page-meetings" class="page-section hidden">
-            <div class="mb-7 flex flex-col justify-between gap-4 xl:flex-row xl:items-end"><div><p class="eyebrow">UTC aligned schedule</p><h2 class="mt-2 text-xl font-black">Meetings and attendance</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Every displayed UTC time came from the selected IANA timezone.</p></div><div class="flex flex-wrap gap-2"><button id="export-excel" class="secondary-button admin-only">⇩ Excel</button><button id="run-automation" class="secondary-button admin-only">↻ Auto-cancel now</button></div></div>
-            <div id="employee-request-panel" class="panel mb-6 employee-only"><div class="panel-heading"><div><p class="eyebrow">Employee workflow</p><h3 class="panel-title">Request a meeting</h3><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Submit your preferred time and participants. An administrator will assign a room and approve it.</p></div><span class="soft-badge">Admin approval required</span></div><form id="meeting-request-form" class="mt-5 space-y-5"><div class="grid gap-4 lg:grid-cols-3"><label class="field-label lg:col-span-2">Meeting title<input name="title" class="input" placeholder="Project sync request" required /></label><label class="field-label">Duration<select name="durationMinutes" class="input"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>60 minutes</option><option value="90">90 minutes</option><option value="120">120 minutes</option></select></label></div><label class="field-label">Agenda or reason<textarea name="agenda" class="input min-h-20 resize-y" placeholder="Why is this meeting needed?" rows="2"></textarea></label><div class="grid gap-4 md:grid-cols-3"><label class="field-label md:col-span-2">Preferred date and time<input name="startLocal" type="datetime-local" class="input" required /></label><label class="field-label">Interpret this time in<select name="timezone" class="input timezone-select"></select></label></div><label class="field-label">Room preference (optional)<input name="roomPreference" class="input" placeholder="Any room, Boardroom, or Video call" /></label><div><div class="mb-2 flex flex-wrap items-center justify-between gap-2"><label class="field-label mb-0">Invite colleagues</label><div class="flex gap-2"><button type="button" id="request-select-everyone" class="tiny-button">Select everyone</button><button type="button" id="request-clear-participants" class="tiny-button">Clear</button></div></div><div id="request-participant-list" class="participant-grid"></div><p class="mt-2 text-xs text-slate-400">You are automatically included in your request.</p></div><div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800"><p id="meeting-request-form-message" class="form-message"></p><button type="submit" class="primary-button"><span>Submit request</span><span>→</span></button></div></form></div>
-            <div id="admin-meeting-panel" class="panel mb-6 admin-only"><div class="panel-heading"><div><p class="eyebrow">Administrator action</p><h3 class="panel-title">Schedule a multi-participant meeting</h3></div><span class="soft-badge">Conflict validation on</span></div><form id="meeting-form" class="mt-5 space-y-5"><div class="grid gap-4 lg:grid-cols-3"><label class="field-label lg:col-span-2">Meeting title<input name="title" class="input" placeholder="Quarterly product review" required /></label><label class="field-label">Duration<select name="durationMinutes" class="input"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>60 minutes</option><option value="90">90 minutes</option><option value="120">120 minutes</option></select></label></div><label class="field-label">Description<textarea name="description" class="input min-h-20 resize-y" placeholder="Agenda, notes or preparation..." rows="2"></textarea></label><div class="grid gap-4 md:grid-cols-3"><label class="field-label md:col-span-2">Start date and time<input name="startLocal" type="datetime-local" class="input" required /></label><label class="field-label">Interpret this time in<select name="timezone" class="input timezone-select"></select></label></div><div class="grid gap-4 md:grid-cols-3"><label class="field-label md:col-span-3">Meeting host (Organizer)<select name="hostId" id="meeting-host-select" class="input"></select></label></div><div><div class="mb-2 flex flex-wrap items-center justify-between gap-2"><label class="field-label mb-0">Participants</label><div class="flex gap-2"><button type="button" id="select-everyone" class="tiny-button">Select everyone</button><button type="button" id="clear-participants" class="tiny-button">Clear</button></div></div><div id="participant-list" class="participant-grid"></div><p class="mt-2 text-xs text-slate-400">If a selected employee has an overlapping meeting, scheduling is blocked and the conflict is returned.</p></div><div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800"><div class="flex flex-wrap items-center gap-4"><p id="meeting-form-message" class="form-message"></p><label class="flex items-center gap-2 text-[11px] font-bold text-slate-500 dark:text-slate-400"><input type="checkbox" name="allowConflicts" class="accent-indigo-600" /> Allow conflict override <span title="Conflicting participants are marked Lobby busy">ⓘ</span></label></div><button type="submit" class="primary-button"><span>Schedule meeting</span><span>→</span></button></div></form></div>
-            <div class="panel"><div class="panel-heading"><div><p class="eyebrow">Live filter bar</p><h3 class="panel-title">All visible meetings</h3></div><div class="flex flex-wrap gap-2"><label class="search-box"><span>⌕</span><input id="meeting-search" type="search" placeholder="Filter by title or person" /></label><select id="meeting-status-filter" class="compact-select"><option value="">All status</option><option value="scheduled">Scheduled</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div></div><div id="meetings-list" class="mt-5 space-y-4"></div></div>
+            <div class="mb-7 flex flex-col justify-between gap-4 xl:flex-row xl:items-end">
+              <div>
+                <p class="eyebrow">UTC aligned schedule</p>
+                <h2 class="mt-2 text-xl font-black">Meetings and attendance</h2>
+                <p class="mt-1 text-sm text-slate-700 dark:text-slate-400">Every displayed UTC time came from the
+                  selected IANA timezone.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2"><button id="export-excel" type="button"
+                  class="secondary-button admin-only"><svg
+                    class="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" viewBox="0 0 24 24" fill="none"
+                    aria-hidden="true">
+                    <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7l-5-5Z" fill="currentColor"
+                      fill-opacity="0.14" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
+                    <path d="M14 2v5h5" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
+                    <path d="m9.5 11.5 5 6m0-6-5 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                  </svg><span>Export Excel</span></button><button id="run-automation"
+                  class="secondary-button admin-only">↻ Auto-cancel now</button></div>
+            </div>
+            <div id="employee-request-trigger" class="mb-6 employee-only">
+              <button id="open-request-modal" type="button" class="primary-button">
+                <span>+</span>
+                <span>Request a meeting</span>
+              </button>
+            </div>
+            <dialog id="request-meeting-modal" class="meeting-modal" aria-labelledby="request-modal-title">
+              <div id="employee-request-panel" class="panel border-0 shadow-none">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Employee workflow</p>
+                    <h3 id="request-modal-title" class="panel-title">Request a meeting</h3>
+                    <p class="mt-1 text-sm text-slate-700 dark:text-slate-400">Submit your preferred time and
+                      participants. An administrator will assign a room and approve it.</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="soft-badge">Admin approval required</span>
+                    <button id="close-request-modal" type="button" class="icon-button h-8 w-8 rounded-lg text-sm"
+                      aria-label="Close request meeting modal" title="Close">✕</button>
+                  </div>
+                </div>
+                <form id="meeting-request-form" class="mt-5 space-y-5">
+                  <div class="grid gap-4 lg:grid-cols-3"><label class="field-label lg:col-span-2">Meeting title<input
+                        name="title" class="input" placeholder="Project sync request" required /></label><label
+                      class="field-label">Duration<select name="durationMinutes" class="input">
+                        <option value="30">30 minutes</option>
+                        <option value="45">45 minutes</option>
+                        <option value="60" selected>60 minutes</option>
+                        <option value="90">90 minutes</option>
+                        <option value="120">120 minutes</option>
+                      </select></label></div>
+                  <label class="field-label">Agenda or reason<textarea name="agenda" class="input min-h-20 resize-y"
+                      placeholder="Why is this meeting needed?" rows="2"></textarea></label>
+                  <div class="grid gap-4 md:grid-cols-3"><label class="field-label md:col-span-2">Preferred date and
+                      time<input name="startLocal" type="datetime-local" class="input" required /></label><label
+                      class="field-label">Interpret this time in<select name="timezone"
+                        class="input timezone-select"></select></label></div>
+                  <label class="field-label">Room preference (optional)<input name="roomPreference" class="input"
+                      placeholder="Any room, Boardroom, or Video call" /></label>
+                  <div>
+                    <div class="mb-2 flex flex-wrap items-center justify-between gap-2"><label
+                        class="field-label mb-0">Invite colleagues</label>
+                      <div class="flex gap-2"><button type="button" id="request-select-everyone"
+                          class="tiny-button">Select everyone</button><button type="button"
+                          id="request-clear-participants" class="tiny-button">Clear</button></div>
+                    </div>
+                    <div id="request-participant-list" class="participant-grid"></div>
+                    <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">You are automatically included in your
+                      request.</p>
+                  </div>
+                  <div
+                    class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+                    <p id="meeting-request-form-message" class="form-message"></p>
+                    <button type="submit" class="primary-button"><span>Submit request</span><span>→</span></button>
+                  </div>
+                </form>
+              </div>
+            </dialog>
+            <div id="admin-meeting-trigger" class="mb-6 admin-only">
+              <button id="open-schedule-modal" type="button" class="primary-button">
+                <span>+</span>
+                <span>Schedule a multi-participant meeting</span>
+              </button>
+            </div>
+            <dialog id="schedule-meeting-modal" class="meeting-modal" aria-labelledby="schedule-modal-title">
+              <div id="admin-meeting-panel" class="panel border-0 shadow-none">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Administrator action</p>
+                    <h3 id="schedule-modal-title" class="panel-title">Schedule a multi-participant meeting</h3>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="soft-badge">Conflict validation on</span>
+                    <button id="close-schedule-modal" type="button" class="icon-button h-8 w-8 rounded-lg text-sm"
+                      aria-label="Close schedule meeting modal" title="Close">✕</button>
+                  </div>
+                </div>
+                <form id="meeting-form" class="mt-5 space-y-5">
+                  <div class="grid gap-4 lg:grid-cols-3">
+                    <label class="field-label lg:col-span-2">Meeting title<input name="title" class="input"
+                        placeholder="Quarterly product review" required /></label>
+                    <label class="field-label">Duration<select name="durationMinutes" class="input">
+                        <option value="30">30 minutes</option>
+                        <option value="45">45 minutes</option>
+                        <option value="60" selected>60 minutes</option>
+                        <option value="90">90 minutes</option>
+                        <option value="120">120 minutes</option>
+                      </select></label>
+                  </div>
+                  <label class="field-label">Description<textarea name="description" class="input min-h-20 resize-y"
+                      placeholder="Agenda, notes or preparation..." rows="2"></textarea></label>
+                  <div class="grid gap-4 md:grid-cols-3">
+                    <label class="field-label md:col-span-2">Start date and time<input name="startLocal"
+                        type="datetime-local" class="input" required /></label>
+                    <label class="field-label">Interpret this time in<select name="timezone"
+                        class="input timezone-select"></select></label>
+                  </div>
+                  <div class="grid gap-4 md:grid-cols-3">
+                    <label class="field-label md:col-span-3">Meeting host (Organizer)<select name="hostId"
+                        id="meeting-host-select" class="input"></select></label>
+                  </div>
+                  <div>
+                    <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <label class="field-label mb-0">Participants</label>
+                      <div class="flex gap-2"><button type="button" id="select-everyone" class="tiny-button">Select
+                          everyone</button><button type="button" id="clear-participants"
+                          class="tiny-button">Clear</button></div>
+                    </div>
+                    <div id="participant-list" class="participant-grid"></div>
+                    <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">If a selected employee has an overlapping
+                      meeting, scheduling is blocked and the conflict is returned.</p>
+                  </div>
+                  <div
+                    class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+                    <div class="flex flex-wrap items-center gap-4">
+                      <p id="meeting-form-message" class="form-message"></p>
+                      <label
+                        class="flex items-center gap-2 text-[11px] font-bold text-slate-700 dark:text-slate-400"><input
+                          type="checkbox" name="allowConflicts" class="accent-indigo-600" /> Allow conflict override
+                        <span title="Conflicting participants are marked Lobby busy">ⓘ</span></label>
+                    </div>
+                    <button type="submit" class="primary-button"><span>Schedule meeting</span><span>→</span></button>
+                  </div>
+                </form>
+              </div>
+            </dialog>
+            <div class="panel">
+              <div class="panel-heading flex-col lg:flex-row lg:items-center">
+                <div>
+                  <p class="eyebrow">Live filter bar</p>
+                  <h3 class="panel-title">All visible meetings</h3>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="search-box"><span>⌕</span><input id="meeting-search" type="search"
+                      placeholder="Filter by title or person" /></label>
+                  <select id="meeting-status-filter" class="compact-select !mt-0 !w-auto">
+                    <option value="">All status</option>
+                    <option value="scheduled">Scheduled</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                  <div id="meetings-view-toggle"
+                    class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-800"
+                    role="group" aria-label="Meetings view mode">
+                    <button type="button" data-meetings-view="calendar"
+                      class="view-toggle-btn active rounded-lg px-3 py-1.5 text-xs font-bold transition">Calendar</button>
+                    <button type="button" data-meetings-view="list"
+                      class="view-toggle-btn rounded-lg px-3 py-1.5 text-xs font-bold transition">List</button>
+                  </div>
+                </div>
+              </div>
+              <div id="meetings-list" class="mt-5 space-y-4"></div>
+            </div>
+            <dialog id="cal-picker-modal" class="cal-picker-modal" aria-label="Select date">
+              <div class="bg-slate-800 px-5 py-4 text-white dark:bg-slate-950">
+                <button id="cal-picker-year-btn" type="button"
+                  class="text-xs font-bold text-slate-300 transition hover:text-white">2026</button>
+                <p id="cal-picker-date-label" class="mt-1 font-['Space_Grotesk'] text-2xl font-bold tracking-tight">Sun,
+                  Dec 6</p>
+              </div>
+              <div class="p-4">
+                <div class="mb-3 flex items-center justify-between gap-2">
+                  <button id="cal-picker-prev" type="button" class="icon-button h-8 w-8 rounded-full"
+                    aria-label="Previous month">‹</button>
+                  <button id="cal-picker-month-btn" type="button"
+                    class="rounded-lg px-2.5 py-1 text-sm font-bold text-slate-800 transition hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-800">December
+                    2026</button>
+                  <button id="cal-picker-next" type="button" class="icon-button h-8 w-8 rounded-full"
+                    aria-label="Next month">›</button>
+                </div>
+                <div id="cal-picker-body"></div>
+                <div
+                  class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
+                  <button id="cal-picker-clear" type="button"
+                    class="rounded-lg px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Clear</button>
+                  <div class="flex items-center gap-1.5">
+                    <button id="cal-picker-cancel" type="button"
+                      class="rounded-lg px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Cancel</button>
+                    <button id="cal-picker-ok" type="button"
+                      class="rounded-lg px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-indigo-600 transition hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/50">OK</button>
+                  </div>
+                </div>
+              </div>
+            </dialog>
           </section>
 
           <!-- Employees -->
           <section id="page-employees" class="page-section hidden admin-only-page">
-            <div class="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p class="eyebrow">People and outcomes</p><h2 class="mt-2 text-xl font-black">Employee performance</h2><p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Ratings are maintained by administrators and shown with attendance signals.</p></div><span class="soft-badge">Admin only</span></div>
-            <div class="panel"><div class="panel-heading"><div><p class="eyebrow">Directory</p><h3 class="panel-title">Employees and their meetings</h3></div><label class="search-box"><span>⌕</span><input id="employee-search" type="search" placeholder="Find employee" /></label></div><div class="mt-5 overflow-x-auto"><table class="data-table"><thead><tr><th>Employee</th><th>Department</th><th>Timezone</th><th>Meetings</th><th>Attendance</th><th>Rating</th><th>Save</th></tr></thead><tbody id="employees-table"></tbody></table></div></div>
+            <div class="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <p class="eyebrow">People and outcomes</p>
+                <h2 class="mt-2 text-2xl font-black tracking-tight">Employee directory &amp; performance</h2>
+                <p class="mt-1 text-sm text-slate-700 dark:text-slate-400">Click any employee to open their detailed
+                  meeting profile, summaries, tasks, and participation analytics.</p>
+              </div>
+              <span class="soft-badge">Admin directory</span>
+            </div>
+            <div id="employees-summary-bar" class="mb-6 grid gap-4 sm:grid-cols-3"></div>
+            <div class="panel">
+              <div class="panel-heading flex-col sm:flex-row sm:items-center">
+                <div>
+                  <p class="eyebrow">Directory</p>
+                  <h3 class="panel-title">Employees and their meetings</h3>
+                </div>
+                <label class="search-box"><span>⌕</span><input id="employee-search" type="search"
+                    placeholder="Find employee by name, email or department" /></label>
+              </div>
+              <div class="mt-5 overflow-x-auto">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Employee</th>
+                      <th>Department</th>
+                      <th>Timezone</th>
+                      <th>Meetings</th>
+                      <th>Attendance</th>
+                      <th>Rating</th>
+                      <th>Profile</th>
+                    </tr>
+                  </thead>
+                  <tbody id="employees-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- Employee Profile -->
+          <section id="page-employee-profile" class="page-section hidden">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <button id="employee-profile-back" type="button" class="secondary-button"><span>←</span><span
+                  id="employee-profile-back-label">Back to Employees</span></button>
+              <span id="emp-prof-status-badge" class="status-pill status-attending">Active</span>
+            </div>
+
+            <div class="panel mb-6">
+              <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+                  <div id="emp-prof-avatar" class="avatar h-16 w-16 shrink-0 rounded-2xl text-xl shadow-md">E</div>
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h2 id="emp-prof-name"
+                        class="text-2xl font-black tracking-tight text-slate-800 dark:text-slate-100">Employee Name</h2>
+                      <span id="emp-prof-role-badge" class="soft-badge capitalize">Employee</span>
+                      <span id="emp-prof-dept-badge"
+                        class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">Department</span>
+                    </div>
+                    <div
+                      class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs font-semibold text-slate-600 dark:text-slate-400">
+                      <span id="emp-prof-email">email@company.com</span>
+                      <span id="emp-prof-timezone">UTC</span>
+                      <span id="emp-prof-last-login">Last login: —</span>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="admin-only flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200/80 bg-slate-50/80 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/60">
+                  <label for="emp-prof-rating-input"
+                    class="text-xs font-extrabold text-slate-700 dark:text-slate-300">Performance rating</label>
+                  <input id="emp-prof-rating-input" class="rating-input bg-white dark:bg-slate-900" type="number"
+                    min="0" max="5" step="0.1" value="0.0" />
+                  <button id="emp-prof-save-rating" type="button" class="save-rating px-3 py-2">Save</button>
+                </div>
+              </div>
+
+              <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div
+                  class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+                  <p class="eyebrow">Attendance rate</p>
+                  <p id="emp-prof-kpi-attendance"
+                    class="mt-2 font-['Space_Grotesk'] text-2xl font-bold text-emerald-700 dark:text-emerald-400">0%</p>
+                  <p id="emp-prof-kpi-attendance-sub"
+                    class="mt-1 text-xs font-semibold text-slate-600 dark:text-slate-400">0 attending</p>
+                </div>
+                <div
+                  class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+                  <p class="eyebrow">Performance rating</p>
+                  <p id="emp-prof-kpi-rating"
+                    class="mt-2 font-['Space_Grotesk'] text-2xl font-bold text-indigo-700 dark:text-indigo-400">0.0 ★
+                  </p>
+                  <p class="mt-1 text-xs font-semibold text-slate-600 dark:text-slate-400">Out of 5.0 scale</p>
+                </div>
+                <div
+                  class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+                  <p class="eyebrow">Assigned meetings</p>
+                  <p id="emp-prof-kpi-assigned"
+                    class="mt-2 font-['Space_Grotesk'] text-2xl font-bold text-slate-800 dark:text-slate-100">0</p>
+                  <p id="emp-prof-kpi-upcoming-sub"
+                    class="mt-1 text-xs font-semibold text-slate-600 dark:text-slate-400">0 upcoming</p>
+                </div>
+                <div
+                  class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+                  <p class="eyebrow">Meetings organized</p>
+                  <p id="emp-prof-kpi-organized"
+                    class="mt-2 font-['Space_Grotesk'] text-2xl font-bold text-amber-700 dark:text-amber-400">0</p>
+                  <p id="emp-prof-kpi-requests-sub"
+                    class="mt-1 text-xs font-semibold text-slate-600 dark:text-slate-400">0 requests submitted</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div id="employee-profile-tabs" class="flex flex-wrap gap-2 pb-1" role="tablist"
+                aria-label="Employee profile sections"></div>
+              <div id="employee-profile-tab-content" class="mt-4 border-t border-slate-100 pt-5 dark:border-slate-800">
+              </div>
+            </div>
           </section>
 
           <!-- Audit -->
@@ -223,15 +743,37 @@
             <div class="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
                 <p class="eyebrow">Traceability</p>
-                <h2 class="mt-2 text-xl font-black">Activity audit log</h2>
-                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Sign-ins, scheduling, attendance, ratings and automation events.</p>
+                <h2 class="mt-2 text-2xl font-black tracking-tight">Activity audit log</h2>
+                <p class="mt-1 text-sm text-slate-700 dark:text-slate-400">Sign-ins, scheduling, attendance, ratings and
+                  automation events.</p>
               </div>
               <div class="flex flex-wrap items-center gap-3">
-                <button id="clear-audit-btn" class="secondary-button !border-rose-200 !text-rose-600 hover:!bg-rose-50 dark:!border-rose-900/60 dark:!text-rose-400 dark:hover:!bg-rose-950/40">Clear all logs</button>
-                <span class="soft-badge">Last 500 events</span>
+                <button id="clear-audit-btn"
+                  class="secondary-button !border-rose-200 !text-rose-600 hover:!bg-rose-50 dark:!border-rose-900/60 dark:!text-rose-400 dark:hover:!bg-rose-950/40">Clear
+                  all logs</button>
+                <span id="audit-total-badge" class="soft-badge">Last 500 events</span>
               </div>
             </div>
             <div class="panel">
+              <div
+                class="mb-5 flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800 lg:flex-row lg:items-center">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <label class="search-box"><span>⌕</span><input id="audit-search" type="search"
+                      placeholder="Search actor, action or details..." /></label>
+                  <select id="audit-action-filter" class="compact-select !mt-0 !w-auto">
+                    <option value="">All actions</option>
+                  </select>
+                  <select id="audit-entity-filter" class="compact-select !mt-0 !w-auto">
+                    <option value="">All entities</option>
+                    <option value="user">User</option>
+                    <option value="meeting">Meeting</option>
+                    <option value="meeting_request">Meeting Request</option>
+                    <option value="automation">Automation</option>
+                  </select>
+                  <button id="audit-reset-filters" type="button" class="tiny-button">Reset</button>
+                </div>
+                <p id="audit-filter-count" class="text-xs font-bold text-slate-600 dark:text-slate-400"></p>
+              </div>
               <div class="overflow-x-auto">
                 <table class="data-table">
                   <thead>
@@ -247,13 +789,59 @@
                   <tbody id="audit-table"></tbody>
                 </table>
               </div>
+              <div id="audit-pagination"
+                class="mt-4 hidden flex-col gap-3 border-t border-slate-100 pt-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span id="audit-page-summary">Showing 0–0 of 0 events</span>
+                  <label class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
+                    <span>Rows:</span>
+                    <select id="audit-page-size"
+                      class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-700 outline-none focus:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                      <option value="10" selected>10</option>
+                      <option value="25">25</option>
+                      <option value="50">50</option>
+                    </select>
+                  </label>
+                </div>
+                <nav id="audit-page-controls" class="flex flex-wrap items-center gap-1.5"
+                  aria-label="Audit log pagination"></nav>
+              </div>
             </div>
           </section>
         </div>
       </main>
     </div>
   </section>
+  <dialog id="action-confirm-modal" class="confirm-modal" aria-labelledby="confirm-modal-title">
+    <form id="confirm-modal-form" class="p-6">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p id="confirm-modal-eyebrow" class="eyebrow">Confirm action</p>
+          <h3 id="confirm-modal-title"
+            class="mt-1 font-['Space_Grotesk'] text-lg font-bold text-slate-800 dark:text-slate-100">Confirm</h3>
+        </div>
+        <button id="confirm-modal-close" type="button" class="icon-button h-8 w-8 rounded-lg text-sm"
+          aria-label="Close">✕</button>
+      </div>
+      <p id="confirm-modal-message" class="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-300"></p>
+      <div id="confirm-modal-input-wrap" class="mt-4 hidden">
+        <label id="confirm-modal-label" class="field-label mb-1.5" for="confirm-modal-input">Notes</label>
+        <textarea id="confirm-modal-input" rows="3" class="input mt-0 resize-y" placeholder=""></textarea>
+      </div>
+      <div
+        class="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 pt-4 dark:border-slate-800">
+        <button id="confirm-modal-cancel" type="button" class="secondary-button">Cancel</button>
+        <button id="confirm-modal-submit" type="submit" class="primary-button">Confirm</button>
+      </div>
+    </form>
+  </dialog>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script type="module">
+    if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+      import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js');
+    }
+  </script>
   <script src="/app.js"></script>
 </body>
+
 </html>
